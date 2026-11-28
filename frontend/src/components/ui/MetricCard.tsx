@@ -14,6 +14,16 @@ interface MetricCardProps {
   onClick?: () => void;
 }
 
+const tint: Record<NonNullable<MetricCardProps['color']>, string> = {
+  blue: 'bg-apple-blue/10 text-apple-blue dark:bg-[#0A84FF]/20 dark:text-[#6BB6FF]',
+  purple: 'bg-apple-purple/10 text-apple-purple dark:bg-apple-purple/20 dark:text-[#D0A0FF]',
+  indigo: 'bg-[#5856D6]/10 text-[#5856D6] dark:bg-[#5856D6]/20 dark:text-[#A5A3FF]',
+  green: 'bg-apple-green/10 text-[#248A3D] dark:bg-apple-green/20 dark:text-[#5BE07C]',
+  orange: 'bg-apple-orange/10 text-[#B25E00] dark:bg-apple-orange/20 dark:text-[#FFB340]',
+  red: 'bg-apple-red/10 text-[#D70015] dark:bg-apple-red/20 dark:text-[#FF6961]',
+  teal: 'bg-apple-teal/10 text-[#0F7A8A] dark:bg-apple-teal/20 dark:text-[#6FDCEF]',
+};
+
 export const MetricCard: React.FC<MetricCardProps> = ({
   title,
   value,
@@ -22,53 +32,41 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   trend,
   color = 'blue',
   onClick,
-}) => {
-  const iconGradientStyles = {
-    blue: 'bg-gradient-to-tr from-[#007AFF] to-[#5856D6] text-white shadow-sm',
-    purple: 'bg-gradient-to-tr from-[#AF52DE] to-[#5856D6] text-white shadow-sm',
-    indigo: 'bg-gradient-to-tr from-[#5856D6] to-[#007AFF] text-white shadow-sm',
-    green: 'bg-gradient-to-tr from-[#34C759] to-[#30B0C7] text-white shadow-sm',
-    orange: 'bg-gradient-to-tr from-[#FF9500] to-[#FF2D55] text-white shadow-sm',
-    red: 'bg-gradient-to-tr from-[#FF3B30] to-[#FF2D55] text-white shadow-sm',
-    teal: 'bg-gradient-to-tr from-[#30B0C7] to-[#007AFF] text-white shadow-sm',
-  }[color];
-
-  return (
-    <AppleCard
-      hoverable={Boolean(onClick)}
-      onClick={onClick}
-      className={`relative overflow-hidden flex flex-col justify-between ${onClick ? 'cursor-pointer' : ''}`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-            {title}
-          </p>
-          <h3 className="text-2xl sm:text-3xl font-extrabold mt-1 text-neutral-900 dark:text-white tracking-tight">
-            {value}
-          </h3>
-        </div>
-        <div className={`p-3 rounded-2xl flex-shrink-0 flex items-center justify-center ${iconGradientStyles}`}>
-          {icon}
-        </div>
+}) => (
+  <AppleCard
+    hoverable={Boolean(onClick)}
+    onClick={onClick}
+    className={`p-5 ${onClick ? 'cursor-pointer' : ''}`}
+  >
+    <div className="flex items-start justify-between gap-4">
+      <div className="min-w-0">
+        <p className="text-[12px] font-semibold tracking-[-0.005em] text-[color:var(--label-secondary)]">
+          {title}
+        </p>
+        <p className="num mt-2 text-[32px] font-bold leading-none tracking-[-0.045em] text-[color:var(--label-primary)]">
+          {value}
+        </p>
       </div>
+      <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${tint[color]}`} aria-hidden="true">
+        {icon}
+      </span>
+    </div>
 
-      {(subtitle || trend) && (
-        <div className="flex items-center justify-between mt-4 pt-3 border-t border-black/5 dark:border-white/5 text-xs">
-          {subtitle && (
-            <span className="text-neutral-500 dark:text-neutral-400 truncate">{subtitle}</span>
-          )}
-          {trend && (
-            <span
-              className={`font-semibold ml-auto ${
-                trend.positive ? 'text-[#34C759]' : 'text-[#FF9500]'
-              }`}
-            >
-              {trend.value}
-            </span>
-          )}
-        </div>
-      )}
-    </AppleCard>
-  );
-};
+    {(subtitle || trend) && (
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-[color:var(--separator)] pt-3">
+        {subtitle && (
+          <span className="truncate text-[11px] font-medium text-[color:var(--label-tertiary)]">{subtitle}</span>
+        )}
+        {trend && (
+          <span
+            className={`num ml-auto whitespace-nowrap text-[11px] font-semibold ${
+              trend.positive ? 'text-[#248A3D] dark:text-[#5BE07C]' : 'text-[#B25E00] dark:text-[#FFB340]'
+            }`}
+          >
+            {trend.value}
+          </span>
+        )}
+      </div>
+    )}
+  </AppleCard>
+);

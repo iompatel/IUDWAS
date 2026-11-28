@@ -1,0 +1,66 @@
+classDiagram
+  direction LR
+  class Department {
+    +String department_id PK
+    +String name UK
+    +String code UK
+    +String head_user_id FK
+    +String parent_dept_id FK
+    +Boolean is_active
+    +DateTime created_at
+  }
+  class User {
+    +String user_id PK
+    +String email UK
+    +String password_hash
+    +String full_name
+    +Role role
+    +String department_id FK
+    +String employee_id UK
+    +Boolean is_active
+    +DateTime last_login
+  }
+  class Student {
+    +String student_id PK
+    +String user_id FK
+    +String enrollment_number UK
+    +String department_id FK
+    +String course_id FK
+    +Integer semester
+    +String academic_year
+  }
+  class Faculty {
+    +String faculty_id PK
+    +String user_id FK
+    +String employee_id UK
+    +String department_id FK
+    +String designation
+  }
+  class Course {
+    +String course_id PK
+    +String name
+    +String code UK
+    +String department_id FK
+    +Integer duration_years
+  }
+  class LeaveRequest {
+    +String leave_id PK
+    +String request_number UK
+    +String faculty_id FK
+    +String department_id FK
+    +String leave_type
+    +Date start_date
+    +Date end_date
+    +Status status
+    +String decided_by FK
+  }
+
+  Department "1" --> "*" User : employs
+  Department "1" --> "*" Course : offers
+  Department "1" --> "*" Student : enrols
+  Department "1" --> "*" Faculty : appoints
+  User "1" --> "0..1" Student : owns
+  User "1" --> "0..1" Faculty : owns
+  User "1" --> "*" LeaveRequest : submits
+  Department "1" --> "*" LeaveRequest : decides
+  Course "1" --> "*" Student : admits

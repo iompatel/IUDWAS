@@ -1,0 +1,448 @@
+[
+  {
+    "id": "01-login-light",
+    "role": "public",
+    "path": "/login",
+    "title": "Login — light appearance",
+    "url": "/login",
+    "file": "01-login-light.png",
+    "capturedUrl": "http://localhost:5173/login"
+  },
+  {
+    "id": "02-login-dark",
+    "role": "public",
+    "path": "/login",
+    "title": "Login — dark appearance",
+    "url": "/login",
+    "dark": true,
+    "file": "02-login-dark.png",
+    "capturedUrl": "http://localhost:5173/login"
+  },
+  {
+    "id": "03-register",
+    "role": "public",
+    "path": "/register",
+    "title": "Student registration",
+    "url": "/register",
+    "file": "03-register.png",
+    "capturedUrl": "http://localhost:5173/register"
+  },
+  {
+    "id": "04-forgot-password",
+    "role": "public",
+    "path": "/forgot-password",
+    "title": "Password recovery",
+    "url": "/forgot-password",
+    "file": "04-forgot-password.png",
+    "capturedUrl": "http://localhost:5173/forgot-password"
+  },
+  {
+    "id": "05-verify-certificate",
+    "role": "public",
+    "path": "http://localhost:3001/api/v1/certificates/verify/23468f147ddcbe7c37e7ddd52efa5f3e654a9318de692afb",
+    "title": "Public certificate verification",
+    "url": "/api/v1/certificates/verify/23468f147ddcbe7c37e7ddd52efa5f3e654a9318de692afb",
+    "absolute": true,
+    "file": "05-verify-certificate.png",
+    "capturedUrl": "http://localhost:3001/api/v1/certificates/verify/23468f147ddcbe7c37e7ddd52efa5f3e654a9318de692afb"
+  },
+  {
+    "id": "10-admin-dashboard",
+    "role": "super",
+    "path": "/admin/dashboard",
+    "title": "Super Admin dashboard",
+    "url": "/admin/dashboard",
+    "fullPage": true,
+    "file": "10-admin-dashboard.png",
+    "capturedUrl": "http://localhost:5173/admin/dashboard"
+  },
+  {
+    "id": "11-admin-workflows",
+    "role": "super",
+    "path": "/admin/workflows",
+    "title": "Workflow monitor",
+    "url": "/admin/workflows",
+    "fullPage": true,
+    "file": "11-admin-workflows.png",
+    "capturedUrl": "http://localhost:5173/admin/workflows"
+  },
+  {
+    "id": "12-admin-request-ready",
+    "role": "super",
+    "path": "/admin/workflows/df898948-c871-49b2-9774-b3d31561ae4a",
+    "title": "Completed request with certificate",
+    "url": "/admin/workflows/df898948-c871-49b2-9774-b3d31561ae4a",
+    "fullPage": true,
+    "file": "12-admin-request-ready.png",
+    "capturedUrl": "http://localhost:5173/admin/workflows/df898948-c871-49b2-9774-b3d31561ae4a"
+  },
+  {
+    "id": "13-admin-automation",
+    "role": "super",
+    "path": "/admin/automation",
+    "title": "Automation centre",
+    "url": "/admin/automation",
+    "fullPage": true,
+    "file": "13-admin-automation.png",
+    "capturedUrl": "http://localhost:5173/admin/automation"
+  },
+  {
+    "id": "14-admin-reports",
+    "role": "super",
+    "path": "/admin/reports",
+    "title": "Reports and analytics — workflows",
+    "url": "/admin/reports",
+    "fullPage": true,
+    "file": "14-admin-reports.png",
+    "capturedUrl": "http://localhost:5173/admin/reports"
+  },
+  {
+    "id": "15-admin-reports-documents",
+    "role": "super",
+    "path": "/admin/reports",
+    "title": "Reports — documents",
+    "url": "/admin/reports",
+    "tab": "Documents",
+    "file": "15-admin-reports-documents.png",
+    "capturedUrl": "http://localhost:5173/admin/reports"
+  },
+  {
+    "id": "16-admin-reports-automation",
+    "role": "super",
+    "path": "/admin/reports",
+    "title": "Reports — automation",
+    "url": "/admin/reports",
+    "tab": "Automation",
+    "file": "16-admin-reports-automation.png",
+    "capturedUrl": "http://localhost:5173/admin/reports"
+  },
+  {
+    "id": "17-admin-reports-departments",
+    "role": "super",
+    "path": "/admin/reports",
+    "title": "Reports — departments",
+    "url": "/admin/reports",
+    "tab": "Departments",
+    "file": "17-admin-reports-departments.png",
+    "capturedUrl": "http://localhost:5173/admin/reports"
+  },
+  {
+    "id": "18-admin-users",
+    "role": "super",
+    "path": "/admin/users",
+    "title": "People and roles",
+    "url": "/admin/users",
+    "fullPage": true,
+    "file": "18-admin-users.png",
+    "capturedUrl": "http://localhost:5173/admin/users"
+  },
+  {
+    "id": "19-admin-departments",
+    "role": "super",
+    "path": "/admin/departments",
+    "title": "Department management",
+    "url": "/admin/departments",
+    "fullPage": true,
+    "file": "19-admin-departments.png",
+    "capturedUrl": "http://localhost:5173/admin/departments"
+  },
+  {
+    "id": "20-admin-academic",
+    "role": "super",
+    "path": "/admin/academic",
+    "title": "Academic directory",
+    "url": "/admin/academic",
+    "fullPage": true,
+    "file": "20-admin-academic.png",
+    "capturedUrl": "http://localhost:5173/admin/academic"
+  },
+  {
+    "id": "21-admin-documents",
+    "role": "super",
+    "path": "/admin/documents",
+    "title": "Document vault",
+    "url": "/admin/documents",
+    "fullPage": true,
+    "file": "21-admin-documents.png",
+    "capturedUrl": "http://localhost:5173/admin/documents"
+  },
+  {
+    "id": "22-admin-categories",
+    "role": "super",
+    "path": "/admin/categories-tags",
+    "title": "Categories and tags",
+    "url": "/admin/categories-tags",
+    "fullPage": true,
+    "file": "22-admin-categories.png",
+    "capturedUrl": "http://localhost:5173/admin/categories-tags"
+  },
+  {
+    "id": "23-admin-audit",
+    "role": "super",
+    "path": "/admin/audit-logs",
+    "title": "Immutable audit trail",
+    "url": "/admin/audit-logs",
+    "fullPage": true,
+    "file": "23-admin-audit.png",
+    "capturedUrl": "http://localhost:5173/admin/audit-logs"
+  },
+  {
+    "id": "24-admin-settings",
+    "role": "super",
+    "path": "/admin/settings",
+    "title": "System settings",
+    "url": "/admin/settings",
+    "fullPage": true,
+    "file": "24-admin-settings.png",
+    "capturedUrl": "http://localhost:5173/admin/settings"
+  },
+  {
+    "id": "25-admin-notifications",
+    "role": "super",
+    "path": "/notifications",
+    "title": "Notification centre",
+    "url": "/notifications",
+    "fullPage": true,
+    "file": "25-admin-notifications.png",
+    "capturedUrl": "http://localhost:5173/notifications"
+  },
+  {
+    "id": "26-admin-ai-assistant",
+    "role": "super",
+    "path": "/ai-assistant",
+    "title": "Document assistant",
+    "url": "/ai-assistant",
+    "file": "26-admin-ai-assistant.png",
+    "capturedUrl": "http://localhost:5173/ai-assistant"
+  },
+  {
+    "id": "27-admin-dashboard-dark",
+    "role": "super",
+    "path": "/admin/dashboard",
+    "title": "Super Admin dashboard — dark appearance",
+    "url": "/admin/dashboard",
+    "dark": true,
+    "fullPage": true,
+    "file": "27-admin-dashboard-dark.png",
+    "capturedUrl": "http://localhost:5173/admin/dashboard"
+  },
+  {
+    "id": "30-student-dashboard",
+    "role": "student",
+    "path": "/student/dashboard",
+    "title": "Student dashboard",
+    "url": "/student/dashboard",
+    "fullPage": true,
+    "file": "30-student-dashboard.png",
+    "capturedUrl": "http://localhost:5173/student/dashboard"
+  },
+  {
+    "id": "31-student-new-request",
+    "role": "student",
+    "path": "/student/new-request",
+    "title": "New service request — completed form",
+    "url": "/student/new-request",
+    "fullPage": true,
+    "fillRequest": true,
+    "file": "31-student-new-request.png",
+    "capturedUrl": "http://localhost:5173/student/new-request"
+  },
+  {
+    "id": "32-student-requests",
+    "role": "student",
+    "path": "/student/requests",
+    "title": "My applications",
+    "url": "/student/requests",
+    "fullPage": true,
+    "file": "32-student-requests.png",
+    "capturedUrl": "http://localhost:5173/student/requests"
+  },
+  {
+    "id": "33-student-request-ready",
+    "role": "student",
+    "path": "/student/requests/df898948-c871-49b2-9774-b3d31561ae4a",
+    "title": "Request detail — certificate ready",
+    "url": "/student/requests/df898948-c871-49b2-9774-b3d31561ae4a",
+    "fullPage": true,
+    "file": "33-student-request-ready.png",
+    "capturedUrl": "http://localhost:5173/student/requests/df898948-c871-49b2-9774-b3d31561ae4a"
+  },
+  {
+    "id": "34-student-request-rejected",
+    "role": "student",
+    "path": "/student/requests/0bcf32b1-cad5-4ad4-a5b3-d91b61e312c0",
+    "title": "Request detail — rejected with reason",
+    "url": "/student/requests/0bcf32b1-cad5-4ad4-a5b3-d91b61e312c0",
+    "fullPage": true,
+    "file": "34-student-request-rejected.png",
+    "capturedUrl": "http://localhost:5173/student/requests/0bcf32b1-cad5-4ad4-a5b3-d91b61e312c0"
+  },
+  {
+    "id": "35-student-profile",
+    "role": "student",
+    "path": "/student/profile",
+    "title": "Academic profile",
+    "url": "/student/profile",
+    "fullPage": true,
+    "file": "35-student-profile.png",
+    "capturedUrl": "http://localhost:5173/student/profile"
+  },
+  {
+    "id": "36-student-documents",
+    "role": "student",
+    "path": "/student/documents",
+    "title": "Personal document vault",
+    "url": "/student/documents",
+    "fullPage": true,
+    "file": "36-student-documents.png",
+    "capturedUrl": "http://localhost:5173/student/documents"
+  },
+  {
+    "id": "37-student-notifications",
+    "role": "student",
+    "path": "/notifications",
+    "title": "Student notifications",
+    "url": "/notifications",
+    "fullPage": true,
+    "file": "37-student-notifications.png",
+    "capturedUrl": "http://localhost:5173/notifications"
+  },
+  {
+    "id": "38-student-ai-assistant",
+    "role": "student",
+    "path": "/ai-assistant",
+    "title": "Document assistant",
+    "url": "/ai-assistant",
+    "file": "38-student-ai-assistant.png",
+    "capturedUrl": "http://localhost:5173/ai-assistant"
+  },
+  {
+    "id": "39-unauthorized",
+    "role": "student",
+    "path": "/admin/dashboard",
+    "title": "Unauthorized route guard",
+    "url": "/unauthorized",
+    "file": "39-unauthorized.png",
+    "capturedUrl": "http://localhost:5173/admin/dashboard"
+  },
+  {
+    "id": "40-dept-dashboard",
+    "role": "dept",
+    "path": "/department/dashboard",
+    "title": "Department dashboard",
+    "url": "/department/dashboard",
+    "fullPage": true,
+    "file": "40-dept-dashboard.png",
+    "capturedUrl": "http://localhost:5173/department/dashboard"
+  },
+  {
+    "id": "41-dept-verification",
+    "role": "dept",
+    "path": "/department/verification",
+    "title": "Department verification queue",
+    "url": "/department/verification",
+    "fullPage": true,
+    "file": "41-dept-verification.png",
+    "capturedUrl": "http://localhost:5173/department/verification"
+  },
+  {
+    "id": "42-dept-request-pending",
+    "role": "dept",
+    "path": "/department/requests/1cd5872e-c3dd-49a4-b7f2-6f955ef2c5cd",
+    "title": "Request awaiting department verification",
+    "url": "/department/requests/1cd5872e-c3dd-49a4-b7f2-6f955ef2c5cd",
+    "fullPage": true,
+    "file": "42-dept-request-pending.png",
+    "capturedUrl": "http://localhost:5173/department/requests/1cd5872e-c3dd-49a4-b7f2-6f955ef2c5cd"
+  },
+  {
+    "id": "43-dept-leave",
+    "role": "dept",
+    "path": "/department/leave",
+    "title": "Faculty leave decisions",
+    "url": "/department/leave",
+    "fullPage": true,
+    "file": "43-dept-leave.png",
+    "capturedUrl": "http://localhost:5173/department/leave"
+  },
+  {
+    "id": "44-dept-reports",
+    "role": "dept",
+    "path": "/department/reports",
+    "title": "Department reports",
+    "url": "/department/reports",
+    "fullPage": true,
+    "file": "44-dept-reports.png",
+    "capturedUrl": "http://localhost:5173/department/reports"
+  },
+  {
+    "id": "45-dept-people",
+    "role": "dept",
+    "path": "/department/students",
+    "title": "Department students and faculty",
+    "url": "/department/students",
+    "fullPage": true,
+    "file": "45-dept-people.png",
+    "capturedUrl": "http://localhost:5173/department/students"
+  },
+  {
+    "id": "50-faculty-dashboard",
+    "role": "faculty",
+    "path": "/faculty/dashboard",
+    "title": "Faculty dashboard",
+    "url": "/faculty/dashboard",
+    "fullPage": true,
+    "file": "50-faculty-dashboard.png",
+    "capturedUrl": "http://localhost:5173/faculty/dashboard"
+  },
+  {
+    "id": "51-faculty-requests",
+    "role": "faculty",
+    "path": "/faculty/requests",
+    "title": "Assigned faculty requests",
+    "url": "/faculty/requests",
+    "fullPage": true,
+    "file": "51-faculty-requests.png",
+    "capturedUrl": "http://localhost:5173/faculty/requests"
+  },
+  {
+    "id": "52-faculty-request-pending",
+    "role": "faculty",
+    "path": "/faculty/requests/d55a8e51-e4bd-4ed6-abda-70913ee388c5",
+    "title": "Request awaiting faculty approval",
+    "url": "/faculty/requests/d55a8e51-e4bd-4ed6-abda-70913ee388c5",
+    "fullPage": true,
+    "file": "52-faculty-request-pending.png",
+    "capturedUrl": "http://localhost:5173/faculty/requests/d55a8e51-e4bd-4ed6-abda-70913ee388c5"
+  },
+  {
+    "id": "53-faculty-approvals",
+    "role": "faculty",
+    "path": "/faculty/approvals",
+    "title": "Pending faculty approvals",
+    "url": "/faculty/approvals",
+    "fullPage": true,
+    "file": "53-faculty-approvals.png",
+    "capturedUrl": "http://localhost:5173/faculty/approvals"
+  },
+  {
+    "id": "54-faculty-leave",
+    "role": "faculty",
+    "path": "/faculty/leave",
+    "title": "Faculty leave workspace",
+    "url": "/faculty/leave",
+    "fullPage": true,
+    "file": "54-faculty-leave.png",
+    "capturedUrl": "http://localhost:5173/faculty/leave"
+  },
+  {
+    "id": "34b-student-certificate",
+    "role": "student",
+    "path": "/api/v1/certificates/12fab0bd-5688-4e9b-95b5-82f9788afde4/download",
+    "title": "Generated certificate PDF with QR verification code",
+    "url": "/api/v1/certificates/12fab0bd-5688-4e9b-95b5-82f9788afde4/download",
+    "file": "34b-student-certificate.png",
+    "capturedUrl": "http://localhost:3001/api/v1/certificates/12fab0bd-5688-4e9b-95b5-82f9788afde4/download",
+    "artifact": "IUDWAS_Certificate_Sample.pdf"
+  }
+]

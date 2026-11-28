@@ -11,10 +11,12 @@ import {
 import {
   authenticatedIpLimiter,
   authenticatedUserLimiter,
+  publicReadLimiter,
 } from '../middleware/rate-limit.middleware';
 
 const router = Router();
 
+router.get('/public', publicReadLimiter, DepartmentsController.listPublicDepartments);
 router.use(authenticate);
 router.use(authenticatedIpLimiter, authenticatedUserLimiter);
 

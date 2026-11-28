@@ -20,7 +20,7 @@
  */
 
 import { Request, Response, NextFunction } from 'express';
-import { ZodError, ZodTypeAny } from 'zod';
+import { ZodError, ZodTypeAny } from 'zod/v3';
 import { sendError } from '../utils/response';
 
 export interface RequestValidationSchema {

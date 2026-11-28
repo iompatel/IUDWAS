@@ -13,7 +13,7 @@
  *    - Validates file payload, calculates MIME and extension types.
  *    - Generates atomic database records in `documents`, `document_versions` (v1),
  *      and `document_tags`.
- *    - Indexes simulated/extracted OCR text for full-text semantic searching.
+ *    - Indexes extracted OCR text for full-text semantic searching.
  * 2. `listDocuments()`:
  *    - Implements paginated retrieval with role-based filtering (students only
  *      see their own docs; faculty/admins see departmental/system docs).
@@ -42,6 +42,8 @@ import { sendSuccess, sendError } from '../utils/response';
 import { publishLiveEvent } from '../services/live-events.service';
 import { recordAuditLog } from '../middleware/audit.middleware';
 import { DocumentType } from '../types';
+import { enqueueAutomationJob } from '../automation/engine/jobQueue';
+import { canManageDocument, canReadDocument, documentScopeSql } from '../services/document-access.service';
 
 export class DocumentsController {
   static async uploadDocument(req: Request, res: Response): Promise<void> {
@@ -57,7 +59,6 @@ export class DocumentsController {
         department_id,
         is_confidential = false,
         tags = '[]',
-        ocr_text_manual,
       } = req.body;
 
       if (!title) {
@@ -78,13 +79,7 @@ export class DocumentsController {
       else if (['xlsx', 'xls', 'csv'].includes(ext)) fileType = 'excel';
       else if (['png', 'jpg', 'jpeg', 'tiff'].includes(ext)) fileType = 'image';
 
-      // Auto OCR text simulation / extraction
-      let ocrText = ocr_text_manual || null;
-      if (!ocrText) {
-        ocrText = `[EXTRACTED OCR CONTENT - IUDWAS AI ENGINE]\nDocument Title: ${title}\nOriginal File: ${req.file.originalname}\nSize: ${req.file.size} bytes\nMIME: ${req.file.mimetype}\nProcessed Timestamp: ${new Date().toISOString()}\nKeywords: University, Academic, Verified, Official Record`;
-      }
-
-      const deptId = department_id || user.departmentId || null;
+      const deptId = user.role === 'SUPER_ADMIN' ? (department_id || user.departmentId || null) : (user.departmentId || null);
       const isConfidentialVal = (is_confidential === true || is_confidential === 'true' || is_confidential === 1) ? 1 : 0;
 
       // Atomic Transaction: Document + Initial Version + Tags + Notification + Audit
@@ -92,9 +87,9 @@ export class DocumentsController {
         db.prepare(`
           INSERT INTO documents (
             document_id, title, file_path, file_name, file_type, file_size, mime_type,
-            uploaded_by, department_id, category_id, ocr_text, is_confidential, version,
-            status, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'active', datetime('now'), datetime('now'))
+            uploaded_by, department_id, category_id, ocr_text, verification_status,
+            is_confidential, version, status, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'PENDING', ?, 1, 'active', datetime('now'), datetime('now'))
         `).run(
           documentId,
           title.trim(),
@@ -106,7 +101,6 @@ export class DocumentsController {
           user.userId,
           deptId,
           category_id || null,
-          ocrText,
           isConfidentialVal
         );
 
@@ -147,12 +141,19 @@ export class DocumentsController {
         `).run(
           uuidv4(),
           user.userId,
-          `Your document "${title}" has been successfully uploaded and processed with OCR.`,
+          `Your document "${title}" was uploaded securely and queued for automated text extraction.`,
           documentId
         );
       });
 
       saveDocTx();
+
+      const automationJobId = enqueueAutomationJob({
+        botType: 'DOCUMENT_INTAKE',
+        documentId,
+        idempotencyKey: `intake:upload:${documentId}`,
+        priority: 2,
+      });
 
       recordAuditLog(user.userId, 'DOCUMENT_UPLOAD', 'DOCUMENT', documentId, req.ip, req.headers['user-agent'] as string, {
         title,
@@ -175,6 +176,7 @@ export class DocumentsController {
       sendSuccess(res, {
         ...created,
         is_confidential: Boolean(created.is_confidential),
+        automation_job_id: automationJobId,
       }, undefined, 201);
     } catch (err: any) {
       sendError(res, 'UPLOAD_ERROR', err.message, 500);
@@ -208,25 +210,11 @@ export class DocumentsController {
         whereClauses.push("d.status != 'deleted'");
       }
 
-      // Role-based scope isolation:
-      // STUDENT only sees their own documents or public non-confidential departmental docs
-      if (user.role === 'STUDENT') {
-        whereClauses.push('(d.uploaded_by = ? OR (d.is_confidential = 0 AND d.department_id = ?))');
-        params.push(user.userId, user.departmentId || '');
-      } else if (user.role === 'FACULTY') {
-        // Faculty sees their own docs and their department docs
-        if (user.departmentId) {
-          whereClauses.push('(d.uploaded_by = ? OR d.department_id = ?)');
-          params.push(user.userId, user.departmentId);
-        }
-      } else if (user.role === 'DEPT_ADMIN') {
-        // Dept Admin sees all docs in their dept
-        if (user.departmentId) {
-          whereClauses.push('(d.department_id = ? OR d.uploaded_by = ?)');
-          params.push(user.departmentId, user.userId);
-        }
-      }
-      // SUPER_ADMIN has full access
+      // Single source of truth for document visibility. Students see only
+      // their own uploads or documents explicitly shared with them.
+      const scope = documentScopeSql(user);
+      whereClauses.push(scope.clause);
+      params.push(...scope.params);
 
       if (search) {
         whereClauses.push('(d.title LIKE ? OR d.file_name LIKE ? OR d.ocr_text LIKE ?)');
@@ -332,7 +320,7 @@ export class DocumentsController {
       }
 
       // Check IDOR/authorization
-      if (user.role === 'STUDENT' && document.uploaded_by !== user.userId && document.is_confidential) {
+      if (!canReadDocument(user, document)) {
         sendError(res, 'FORBIDDEN_DOCUMENT_ACCESS', 'You do not have permission to view this document', 403);
         return;
       }
@@ -377,9 +365,8 @@ export class DocumentsController {
         sendError(res, 'DOCUMENT_NOT_FOUND', 'Document not found', 404);
         return;
       }
-
       // Authorize
-      if (user.role === 'STUDENT' && doc.uploaded_by !== user.userId) {
+      if (!canManageDocument(user, doc)) {
         sendError(res, 'FORBIDDEN', 'You can only update your own documents', 403);
         return;
       }
@@ -434,7 +421,7 @@ export class DocumentsController {
       }
 
       // Check authorization
-      if (user.role === 'STUDENT' && doc.uploaded_by !== user.userId) {
+      if (!canManageDocument(user, doc)) {
         sendError(res, 'FORBIDDEN', 'You cannot update this document version', 403);
         return;
       }
@@ -463,7 +450,10 @@ export class DocumentsController {
         // Update main document pointer
         db.prepare(`
           UPDATE documents 
-          SET file_path = ?, file_name = ?, file_size = ?, mime_type = ?, version = ?, updated_at = datetime('now')
+          SET file_path = ?, file_name = ?, file_size = ?, mime_type = ?, version = ?,
+              file_hash = NULL, ocr_text = NULL, extraction_confidence = NULL,
+              verification_status = 'PENDING', validation_details = NULL, processed_at = NULL,
+              updated_at = datetime('now')
           WHERE document_id = ?
         `).run(
           req.file!.path,
@@ -477,6 +467,11 @@ export class DocumentsController {
 
       updateTx();
 
+      const automationJobId = enqueueAutomationJob({
+        botType: 'DOCUMENT_INTAKE', documentId: String(id),
+        idempotencyKey: `intake:version:${id}:${nextVersionNumber}`, priority: 2,
+      });
+
       recordAuditLog(user.userId, 'DOCUMENT_VERSION_CREATE', 'DOCUMENT', id, req.ip, req.headers['user-agent'] as string, {
         version: nextVersionNumber,
         file_name: req.file.originalname,
@@ -485,7 +480,7 @@ export class DocumentsController {
 
       const updated = db.prepare('SELECT * FROM documents WHERE document_id = ?').get(id) as any;
       publishLiveEvent('document:changed', { resource: 'document', id: String(id), actor_user_id: user.userId });
-      sendSuccess(res, { ...updated, is_confidential: Boolean(updated.is_confidential) }, undefined, 201);
+      sendSuccess(res, { ...updated, is_confidential: Boolean(updated.is_confidential), automation_job_id: automationJobId }, undefined, 201);
     } catch (err: any) {
       sendError(res, 'VERSION_UPLOAD_ERROR', err.message, 500);
     }
@@ -495,6 +490,16 @@ export class DocumentsController {
     try {
       const { id } = req.params;
       const db = getDatabase();
+
+      const document = db.prepare('SELECT * FROM documents WHERE document_id = ?').get(id) as any;
+      if (!document) {
+        sendError(res, 'DOCUMENT_NOT_FOUND', 'Document not found', 404);
+        return;
+      }
+      if (!canReadDocument(req.user!, document)) {
+        sendError(res, 'FORBIDDEN_DOCUMENT_ACCESS', 'You do not have permission to view this document history', 403);
+        return;
+      }
 
       const versions = db.prepare(`
         SELECT v.*, u.full_name as uploader_name, u.email as uploader_email
@@ -523,14 +528,14 @@ export class DocumentsController {
       }
 
       // Check IDOR
-      if (user.role === 'STUDENT' && doc.uploaded_by !== user.userId && doc.is_confidential) {
+      if (!canReadDocument(user, doc)) {
         sendError(res, 'FORBIDDEN', 'Access to download this document is restricted', 403);
         return;
       }
 
       if (!fs.existsSync(doc.file_path)) {
-        // In case mock file doesn't exist on disk, create dynamic sample content
-        fs.writeFileSync(doc.file_path, `IUDWAS University Official Document Content: ${doc.title}`);
+        sendError(res, 'DOCUMENT_FILE_MISSING', 'The stored document file is unavailable. Contact an administrator.', 404);
+        return;
       }
 
       recordAuditLog(user.userId, 'DOCUMENT_DOWNLOAD', 'DOCUMENT', id, req.ip, req.headers['user-agent'] as string, {
@@ -559,7 +564,7 @@ export class DocumentsController {
       const db = getDatabase();
 
       const version = db.prepare(`
-        SELECT v.*, d.is_confidential, d.uploaded_by as doc_uploader 
+        SELECT v.*, d.document_id, d.is_confidential, d.uploaded_by as doc_uploader, d.department_id AS doc_department_id
         FROM document_versions v
         JOIN documents d ON v.document_id = d.document_id
         WHERE v.document_id = ? AND v.version_number = ?
@@ -570,13 +575,14 @@ export class DocumentsController {
         return;
       }
 
-      if (user.role === 'STUDENT' && version.doc_uploader !== user.userId && version.is_confidential) {
+      if (!canReadDocument(user, version)) {
         sendError(res, 'FORBIDDEN', 'Access to download this version is restricted', 403);
         return;
       }
 
       if (!fs.existsSync(version.file_path)) {
-        fs.writeFileSync(version.file_path, `IUDWAS Document Version ${versionNumber} Content: ${version.file_name}`);
+        sendError(res, 'DOCUMENT_FILE_MISSING', 'The stored document version is unavailable. Contact an administrator.', 404);
+        return;
       }
 
       recordAuditLog(user.userId, 'DOCUMENT_VERSION_DOWNLOAD', 'DOCUMENT', id, req.ip, req.headers['user-agent'] as string, {
@@ -609,20 +615,17 @@ export class DocumentsController {
         return;
       }
 
-      if (user.role === 'STUDENT' && doc.uploaded_by !== user.userId) {
+      if (!canManageDocument(user, doc)) {
         sendError(res, 'FORBIDDEN', 'You cannot delete this document', 403);
         return;
       }
 
-      // Check if attached to active workflow
-      const activeWorkflows = db.prepare(`
-        SELECT COUNT(*) as count 
-        FROM workflow_instances 
-        WHERE document_id = ? AND status IN ('pending', 'in_progress')
-      `).get(id) as { count: number };
-
-      if (activeWorkflows.count > 0) {
-        sendError(res, 'ACTIVE_WORKFLOW_ATTACHED', 'Cannot delete document while active workflow approvals are in progress', 400);
+      const activeRequest = db.prepare(`
+        SELECT 1 FROM request_documents rd JOIN document_requests r ON r.request_id = rd.request_id
+        WHERE rd.document_id = ? AND r.status NOT IN ('READY', 'CLOSED', 'REJECTED', 'FAILED') LIMIT 1
+      `).get(id);
+      if (activeRequest) {
+        sendError(res, 'ACTIVE_REQUEST_ATTACHED', 'This document is attached to an active university request and cannot be deleted', 400);
         return;
       }
 
@@ -651,6 +654,11 @@ export class DocumentsController {
         return;
       }
 
+      if (!canManageDocument(user, doc)) {
+        sendError(res, 'FORBIDDEN', 'You can only share documents you are authorized to manage', 403);
+        return;
+      }
+
       // Resolve the recipient account by email (validated by shareDocumentSchema)
       const targetUser = db
         .prepare('SELECT user_id, full_name, email, is_active FROM users WHERE email = ?')
@@ -663,6 +671,12 @@ export class DocumentsController {
         sendError(res, 'USER_INACTIVE', 'This user account is deactivated and cannot receive shares', 400);
         return;
       }
+
+      db.prepare(`
+        INSERT INTO document_shares (document_id, user_id, shared_by, created_at)
+        VALUES (?, ?, ?, datetime('now'))
+        ON CONFLICT(document_id, user_id) DO UPDATE SET shared_by = excluded.shared_by, created_at = datetime('now')
+      `).run(id, targetUser.user_id, user.userId);
 
       // Send in-app notification to the recipient
       db.prepare(`

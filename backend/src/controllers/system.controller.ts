@@ -21,9 +21,13 @@
 
 import { Request, Response } from 'express';
 import os from 'os';
+import fs from 'fs';
+import path from 'path';
 import { getDatabase } from '../db/database';
 import { sendSuccess, sendError } from '../utils/response';
 import { recordAuditLog } from '../middleware/audit.middleware';
+import { config } from '../config';
+import { getWorkerHeartbeat } from '../automation/engine/workerHeartbeat';
 
 export class SystemController {
   static async getHealth(req: Request, res: Response): Promise<void> {
@@ -35,6 +39,8 @@ export class SystemController {
       const dbLatencyMs = (sec * 1000 + nanosec / 1000000).toFixed(2);
 
       const mem = process.memoryUsage();
+      const pendingJobs = (db.prepare("SELECT COUNT(*) AS count FROM automation_jobs WHERE status IN ('PENDING','RETRYING','RUNNING')").get() as any).count;
+      const worker = getWorkerHeartbeat();
 
       sendSuccess(res, {
         status: 'HEALTHY',
@@ -49,9 +55,12 @@ export class SystemController {
           authService: 'OPERATIONAL',
           documentService: 'OPERATIONAL',
           workflowEngine: 'OPERATIONAL',
+          automationQueue: pendingJobs === 0 ? 'IDLE' : `${pendingJobs} QUEUED`,
+          automationWorker: worker.status,
           notificationService: 'OPERATIONAL',
           aiOcrService: 'OPERATIONAL',
         },
+        automationWorker: worker,
         system: {
           platform: os.platform(),
           arch: os.arch(),
@@ -113,6 +122,36 @@ export class SystemController {
       sendSuccess(res, { message: 'System settings updated successfully' });
     } catch (err: any) {
       sendError(res, 'SETTINGS_UPDATE_ERROR', err.message, 500);
+    }
+  }
+
+  static async createBackup(req: Request, res: Response): Promise<void> {
+    try {
+      await fs.promises.mkdir(config.backupDir, { recursive: true });
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const filename = `iudwas-${timestamp}.db`;
+      const destination = path.join(config.backupDir, filename);
+      await getDatabase().backup(destination);
+      const stats = await fs.promises.stat(destination);
+      recordAuditLog(req.user!.userId, 'DATABASE_BACKUP_CREATED', 'SYSTEM', filename, req.ip, req.headers['user-agent'], { size: stats.size });
+      sendSuccess(res, { filename, size: stats.size, created_at: stats.birthtime.toISOString() }, undefined, 201);
+    } catch (err: any) {
+      sendError(res, 'DATABASE_BACKUP_ERROR', err.message, 500);
+    }
+  }
+
+  static async listBackups(req: Request, res: Response): Promise<void> {
+    try {
+      await fs.promises.mkdir(config.backupDir, { recursive: true });
+      const files = await fs.promises.readdir(config.backupDir);
+      const backups = await Promise.all(files.filter((name) => /^iudwas-.*\.db$/.test(name)).map(async (filename) => {
+        const stats = await fs.promises.stat(path.join(config.backupDir, filename));
+        return { filename, size: stats.size, created_at: stats.birthtime.toISOString() };
+      }));
+      backups.sort((a, b) => b.created_at.localeCompare(a.created_at));
+      sendSuccess(res, backups);
+    } catch (err: any) {
+      sendError(res, 'DATABASE_BACKUPS_LIST_ERROR', err.message, 500);
     }
   }
 }

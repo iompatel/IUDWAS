@@ -2,8 +2,7 @@ import React from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { AppleCard } from './AppleCard';
 import { AppleButton } from './AppleButton';
-import { LoadingSpinner } from './LoadingSpinner';
-import { EmptyState } from './EmptyState';
+import { LoadingSpinner, EmptyState } from './LoadingSpinner';
 
 export interface Column<T> {
   header: string;
@@ -49,17 +48,17 @@ export function DataTable<T extends Record<string, any>>({
   toolbar,
 }: DataTableProps<T>) {
   return (
-    <AppleCard className="p-0 overflow-hidden shadow-apple-card border border-black/5 dark:border-white/10 rounded-3xl">
+    <AppleCard className="overflow-hidden rounded-[22px] p-0">
       {toolbar && (
-        <div className="p-4 border-b border-black/5 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.01]">
+        <div className="border-b border-[color:var(--separator)] p-4">
           {toolbar}
         </div>
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm border-collapse">
+        <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-black/5 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02]">
+            <tr className="border-b border-[color:var(--separator)]">
               {columns.map((col, idx) => {
                 const sortable = !!col.sortable && !!col.accessorKey && !!onSort;
                 const isActive = sortable && sortBy === col.accessorKey;
@@ -72,8 +71,8 @@ export function DataTable<T extends Record<string, any>>({
                   <th
                     key={idx}
                     aria-sort={sortable ? ariaSort : undefined}
-                    className={`px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 ${
-                      sortable ? 'cursor-pointer select-none hover:text-neutral-900 dark:hover:text-white' : ''
+                    className={`px-4 py-3 text-[11px] font-semibold text-[color:var(--label-tertiary)] ${
+                      sortable ? 'cursor-pointer select-none transition-colors hover:text-[color:var(--label-primary)]' : ''
                     } ${col.className || ''}`}
                     onClick={() => {
                       if (sortable) onSort(String(col.accessorKey));
@@ -89,15 +88,15 @@ export function DataTable<T extends Record<string, any>>({
                     <div className="flex items-center gap-1.5">
                       <span>{col.header}</span>
                       {sortable && (
-                        <span className="text-neutral-400" aria-hidden="true">
+                        <span className="text-[color:var(--label-quaternary)]" aria-hidden="true">
                           {isActive ? (
                             sortOrder === 'ASC' ? (
-                              <ArrowUp className="w-4 h-4 text-apple-blue" />
+                              <ArrowUp className="h-3.5 w-3.5 text-apple-blue" />
                             ) : (
-                              <ArrowDown className="w-4 h-4 text-apple-blue" />
+                              <ArrowDown className="h-3.5 w-3.5 text-apple-blue" />
                             )
                           ) : (
-                            <ArrowUpDown className="w-4 h-4 opacity-40" />
+                            <ArrowUpDown className="h-3.5 w-3.5 opacity-60" />
                           )}
                         </span>
                       )}
@@ -107,7 +106,7 @@ export function DataTable<T extends Record<string, any>>({
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-black/5 dark:divide-white/5">
+          <tbody className="divide-y divide-[color:var(--separator)]">
             {loading ? (
               <tr>
                 <td colSpan={columns.length} className="py-16 text-center">
@@ -116,18 +115,18 @@ export function DataTable<T extends Record<string, any>>({
               </tr>
             ) : data.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="py-14">
+                <td colSpan={columns.length} className="py-12">
                   <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
                 </td>
               </tr>
             ) : (
               data.map((row, rowIdx) => (
                 <tr
-                  key={row.id || row.user_id || row.document_id || row.department_id || row.workflow_id || row.instance_id || rowIdx}
-                  className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
+                  key={row.id || row.user_id || row.document_id || row.department_id || rowIdx}
+                  className="group transition-colors hover:bg-[color:var(--fill)]"
                 >
                   {columns.map((col, colIdx) => (
-                    <td key={colIdx} className={`px-5 py-3.5 text-neutral-800 dark:text-neutral-200 ${col.className || ''}`}>
+                    <td key={colIdx} className={`px-4 py-3.5 align-middle text-[13px] text-[color:var(--label-primary)] ${col.className || ''}`}>
                       {col.cell ? col.cell(row) : col.accessorKey ? row[col.accessorKey as string] : null}
                     </td>
                   ))}
@@ -138,50 +137,49 @@ export function DataTable<T extends Record<string, any>>({
         </table>
       </div>
 
-      {/* Pagination Footer */}
       {totalPages > 0 && onPageChange && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-3.5 border-t border-black/5 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.01] text-xs text-neutral-500 dark:text-neutral-400">
-          <div>
-            Showing <span className="font-bold text-neutral-900 dark:text-white">{data.length > 0 ? (page - 1) * limit + 1 : 0}</span> to{' '}
-            <span className="font-bold text-neutral-900 dark:text-white">{Math.min(page * limit, total)}</span> of{' '}
-            <span className="font-bold text-neutral-900 dark:text-white">{total}</span> records
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-[color:var(--separator)] px-4 py-3 text-[11px] text-[color:var(--label-tertiary)] sm:flex-row">
+          <div className="num">
+            Showing <span className="font-semibold text-[color:var(--label-primary)]">{data.length > 0 ? (page - 1) * limit + 1 : 0}</span> to{' '}
+            <span className="font-semibold text-[color:var(--label-primary)]">{Math.min(page * limit, total)}</span> of{' '}
+            <span className="font-semibold text-[color:var(--label-primary)]">{total}</span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <AppleButton
-              variant="secondary"
+              variant="ghost"
               size="sm"
               onClick={() => onPageChange(1)}
               disabled={page <= 1}
               aria-label="Go to first page"
-              icon={<ChevronsLeft className="w-4 h-4" />}
+              icon={<ChevronsLeft className="h-4 w-4" />}
             />
             <AppleButton
-              variant="secondary"
+              variant="ghost"
               size="sm"
               onClick={() => onPageChange(page - 1)}
               disabled={page <= 1}
               aria-label="Go to previous page"
-              icon={<ChevronLeft className="w-4 h-4" />}
+              icon={<ChevronLeft className="h-4 w-4" />}
             />
-            <span className="px-3 py-1 text-xs font-bold text-neutral-700 dark:text-neutral-200">
-              Page {page} of {totalPages}
+            <span className="num px-2 text-[11px] font-semibold text-[color:var(--label-secondary)]">
+              {page} / {totalPages}
             </span>
             <AppleButton
-              variant="secondary"
+              variant="ghost"
               size="sm"
               onClick={() => onPageChange(page + 1)}
               disabled={page >= totalPages}
               aria-label="Go to next page"
-              icon={<ChevronRight className="w-4 h-4" />}
+              icon={<ChevronRight className="h-4 w-4" />}
             />
             <AppleButton
-              variant="secondary"
+              variant="ghost"
               size="sm"
               onClick={() => onPageChange(totalPages)}
               disabled={page >= totalPages}
               aria-label="Go to last page"
-              icon={<ChevronsRight className="w-4 h-4" />}
+              icon={<ChevronsRight className="h-4 w-4" />}
             />
           </div>
         </div>

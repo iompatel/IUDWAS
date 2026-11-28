@@ -1,0 +1,29 @@
+stateDiagram-v2
+  [*] --> DRAFT : create draft
+  DRAFT --> SUBMITTED : student submits
+  SUBMITTED --> VALIDATING : intake job claimed
+  VALIDATING --> PENDING_DEPT_REVIEW : fields match
+  VALIDATING --> NEEDS_CORRECTION : mismatch or no text
+  VALIDATING --> FAILED : extraction error
+  NEEDS_CORRECTION --> SUBMITTED : student resubmits
+  PENDING_DEPT_REVIEW --> PENDING_APPROVAL : verify and assign faculty
+  PENDING_DEPT_REVIEW --> REJECTED : department rejects
+  PENDING_APPROVAL --> APPROVED : faculty approves
+  PENDING_APPROVAL --> REJECTED : faculty rejects
+  APPROVED --> GENERATING : certificate job queued
+  GENERATING --> READY : PDF and QR stored
+  GENERATING --> FAILED : render error
+  READY --> CLOSED : archive completed
+  REJECTED --> SUBMITTED : student resubmits
+  FAILED --> VALIDATING : worker retries
+  CLOSED --> [*]
+
+  note right of NEEDS_CORRECTION
+    Automated field comparison failed.
+    The student is notified with the
+    mismatched field detail.
+  end note
+  note right of READY
+    Verification code is public and
+    resolves to the registry page.
+  end note

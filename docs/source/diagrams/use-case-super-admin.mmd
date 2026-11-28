@@ -1,0 +1,27 @@
+flowchart LR
+  SuperAdmin@{ shape: person, label: "Super Admin" }
+  subgraph SYS["IU-DWAS Platform"]
+    direction TB
+    UC1([Sign in securely])
+    UC2([Manage users and roles])
+    UC3([Manage departments])
+    UC4([Manage academic directory])
+    UC5([Manage categories and tags])
+    UC6([Monitor all workflows])
+    UC7([Monitor automation bots])
+    UC8([View immutable audit trail])
+    UC9([Configure system settings])
+    UC10([Generate university reports])
+    UC11([Manage document vault])
+  end
+  SuperAdmin --> UC1
+  SuperAdmin --> UC2
+  SuperAdmin --> UC3
+  SuperAdmin --> UC4
+  SuperAdmin --> UC5
+  SuperAdmin --> UC6
+  SuperAdmin --> UC7
+  SuperAdmin --> UC8
+  SuperAdmin --> UC9
+  SuperAdmin --> UC10
+  SuperAdmin --> UC11

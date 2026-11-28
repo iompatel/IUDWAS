@@ -1,6 +1,10 @@
 import React from 'react';
-import { Loader2 } from 'lucide-react';
 
+/**
+ * Single button primitive for the whole product.
+ * Apple HIG: 44px default target, immediate press feedback, quiet borders,
+ * and a tinted fill instead of a gradient.
+ */
 interface AppleButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'tinted' | 'secondary' | 'destructive' | 'destructive-tinted' | 'ghost' | 'glass';
   size?: 'sm' | 'md' | 'lg';
@@ -20,43 +24,49 @@ export const AppleButton: React.FC<AppleButtonProps> = ({
   ...props
 }) => {
   const baseClasses =
-    'inline-flex items-center justify-center font-semibold rounded-2xl apple-press focus:outline-none focus:ring-2 focus:ring-apple-blue/40 disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed select-none transition-all duration-150';
+    'inline-flex items-center justify-center font-semibold rounded-xl apple-press focus:outline-none focus-visible:ring-2 focus-visible:ring-apple-blue/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--canvas)] disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed select-none';
 
   const sizeClasses = {
-    sm: 'px-4 py-2 text-[13px] gap-1.5 rounded-xl min-h-[36px]',
-    md: 'px-5 py-2.5 text-sm gap-2 rounded-2xl min-h-[44px]',
-    lg: 'px-7 py-3 text-base gap-2.5 rounded-2xl min-h-[50px]',
+    sm: 'px-3.5 py-1.5 text-[13px] gap-1.5 min-h-[34px]',
+    md: 'px-4 py-2 text-[13px] gap-2 min-h-[40px]',
+    lg: 'px-5 py-2.5 text-body gap-2 min-h-[46px]',
   }[size];
 
   const variantClasses = {
     primary:
-      'bg-apple-blue text-white shadow-sm hover:bg-[#0071E3] active:bg-[#005bb5] border-t border-white/25',
+      'bg-apple-blue text-white shadow-[0_1px_2px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-[#0071e3] active:bg-[#0062cc]',
     tinted:
-      'bg-apple-blue/12 text-apple-blue dark:bg-apple-blue/20 hover:bg-apple-blue/20 active:bg-apple-blue/30 border border-apple-blue/15',
+      'bg-apple-blue/10 text-apple-blue dark:bg-[#0A84FF]/20 dark:text-[#6BB6FF] hover:bg-apple-blue/15 dark:hover:bg-[#0A84FF]/30',
     secondary:
-      'bg-[#E5E5EA] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-[#F2F2F7] hover:bg-[#D1D1D6] dark:hover:bg-[#3A3A3C] active:bg-[#C7C7CC]',
+      'bg-[color:var(--fill)] text-[color:var(--label-primary)] border border-[color:var(--separator)] hover:bg-[color:var(--fill-strong)]',
     destructive:
-      'bg-apple-red text-white shadow-sm hover:bg-[#E02D23] active:bg-[#C92219] border-t border-white/25',
+      'bg-apple-red text-white shadow-[0_1px_2px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.16)] hover:bg-[#e0342b] active:bg-[#c92a22]',
     'destructive-tinted':
-      'bg-apple-red/12 text-apple-red dark:bg-apple-red/20 hover:bg-apple-red/20 active:bg-apple-red/30 border border-apple-red/15',
+      'bg-apple-red/10 text-[#d70015] dark:bg-[#FF453A]/16 dark:text-[#FF6961] hover:bg-apple-red/15 dark:hover:bg-[#FF453A]/24',
     ghost:
-      'text-neutral-700 dark:text-neutral-300 hover:bg-black/5 dark:hover:bg-white/10 active:bg-black/10 dark:active:bg-white/15',
+      'text-[color:var(--label-secondary)] hover:bg-[color:var(--fill)] hover:text-[color:var(--label-primary)]',
     glass:
-      'glass-panel text-neutral-900 dark:text-white hover:bg-white/90 dark:hover:bg-white/15 active:bg-white/60 shadow-sm border border-white/40 dark:border-white/10',
+      'material-thin text-[color:var(--label-primary)] hover:bg-[color:var(--fill-strong)]',
   }[variant];
 
   return (
     <button
       className={`${baseClasses} ${sizeClasses} ${variantClasses} ${className}`}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...props}
     >
       {loading ? (
-        <Loader2 className="w-5 h-5 animate-spin text-current" />
+        <span className="flex items-center gap-2">
+          <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin opacity-80" aria-hidden="true" />
+          {children && <span className="opacity-80">{children}</span>}
+        </span>
       ) : (
-        icon && <span className="flex-shrink-0">{icon}</span>
+        <>
+          {icon && <span className="flex-shrink-0 flex items-center justify-center">{icon}</span>}
+          {children}
+        </>
       )}
-      {children}
     </button>
   );
 };

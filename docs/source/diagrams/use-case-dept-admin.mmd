@@ -1,0 +1,28 @@
+flowchart LR
+  DeptAdmin@{ shape: person, label: "Department Admin" }
+  subgraph SYS["IU-DWAS Platform"]
+    direction TB
+    UC1([Sign in securely])
+    UC2([Monitor department dashboard])
+    UC3([Verify department request])
+    UC4([Assign faculty reviewer])
+    UC5([Reject request])
+    UC6([Track approval progress])
+    UC7([Decide faculty leave])
+    UC8([Manage students and faculty])
+    UC9([Manage department documents])
+    UC10([Generate department reports])
+    UC11([Export report as CSV])
+  end
+  DeptAdmin --> UC1
+  DeptAdmin --> UC2
+  DeptAdmin --> UC3
+  DeptAdmin --> UC5
+  DeptAdmin --> UC6
+  DeptAdmin --> UC7
+  DeptAdmin --> UC8
+  DeptAdmin --> UC9
+  DeptAdmin --> UC10
+  DeptAdmin --> UC11
+  UC3 -.->|include| UC4
+  UC10 -.->|extend| UC11

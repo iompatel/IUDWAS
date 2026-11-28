@@ -1,0 +1,24 @@
+flowchart LR
+  Faculty@{ shape: person, label: "Faculty" }
+  subgraph SYS["IU-DWAS Platform"]
+    direction TB
+    UC1([Sign in securely])
+    UC2([Review assigned request])
+    UC3([Approve request])
+    UC4([Reject request])
+    UC5([Record decision remarks])
+    UC6([Request faculty leave])
+    UC7([Manage academic documents])
+    UC8([Track leave decision])
+    UC9([Verify certificate reference])
+  end
+  Faculty --> UC1
+  Faculty --> UC2
+  Faculty --> UC3
+  Faculty --> UC4
+  Faculty --> UC6
+  Faculty --> UC7
+  Faculty --> UC8
+  Faculty --> UC9
+  UC3 -.->|include| UC5
+  UC4 -.->|include| UC5

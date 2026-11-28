@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/v3';
 
 // ─── Primitive / Reusable Schemas ─────────────────────────────────────────────
 
@@ -53,7 +53,7 @@ export const registerSchema = z
       .trim()
       .min(2, { message: 'Full name must be at least 2 characters' })
       .max(100, { message: 'Full name cannot exceed 100 characters' }),
-    role: roleEnumSchema.optional().default('STUDENT'),
+    role: z.literal('STUDENT').optional().default('STUDENT'),
     department_id: optionalUuidSchema,
     employee_id: z
       .string()
@@ -76,7 +76,8 @@ export const refreshTokenSchema = z
     refreshToken: z
       .string({ required_error: 'Refresh token is required' })
       .min(10, { message: 'Invalid refresh token length' })
-      .max(4096, { message: 'Refresh token is excessively long' }),
+      .max(4096, { message: 'Refresh token is excessively long' })
+      .optional(),
   })
   .strict();
 
@@ -282,91 +283,6 @@ export const documentVersionDownloadParamSchema = z
   })
   .strict();
 
-// ─── 6. Workflows & Instances Schemas ─────────────────────────────────────────
-
-export const workflowStepInputSchema = z
-  .object({
-    step_name: z
-      .string({ required_error: 'Step name is required' })
-      .trim()
-      .min(2, { message: 'Step name must be at least 2 characters' })
-      .max(100, { message: 'Step name cannot exceed 100 characters' }),
-    approver_role: roleEnumSchema,
-    approver_user_id: optionalUuidSchema,
-    sla_hours: z.coerce.number().int().min(1).max(720).optional().default(48),
-    is_parallel: z.boolean().optional().default(false),
-  });
-
-export const createWorkflowSchema = z
-  .object({
-    name: z
-      .string({ required_error: 'Workflow template name is required' })
-      .trim()
-      .min(2, { message: 'Workflow name must be at least 2 characters' })
-      .max(150, { message: 'Workflow name cannot exceed 150 characters' }),
-    description: z.string().trim().max(1000).optional().nullable(),
-    department_id: optionalUuidSchema,
-    max_days_sla: z.coerce.number().int().min(1).max(365).optional().default(5),
-    auto_escalate: z.boolean().optional().default(true),
-    steps: z
-      .array(workflowStepInputSchema, { required_error: 'Approval steps array is required' })
-      .min(1, { message: 'A workflow template must contain at least 1 approval step' })
-      .max(15, { message: 'Workflows are capped at a maximum of 15 sequential steps' }),
-  })
-  .strict();
-
-export const updateWorkflowSchema = z
-  .object({
-    name: z.string().trim().min(2).max(150).optional(),
-    description: z.string().trim().max(1000).optional().nullable(),
-    department_id: optionalUuidSchema,
-    max_days_sla: z.coerce.number().int().min(1).max(365).optional(),
-    auto_escalate: z.boolean().optional(),
-    is_active: z.boolean().optional(),
-    steps: z.array(workflowStepInputSchema).min(1).max(15).optional(),
-  })
-  .strict();
-
-export const startWorkflowInstanceSchema = z
-  .object({
-    workflow_id: uuidSchema,
-    document_id: uuidSchema,
-    comments: z.string().trim().max(1000).optional().nullable(),
-  })
-  .strict();
-
-export const workflowInstanceActionSchema = z
-  .object({
-    comments: z.string().trim().max(1000).optional().nullable(),
-  })
-  .strict();
-
-export const workflowInstanceRejectSchema = z
-  .object({
-    comments: z
-      .string({ required_error: 'Reason for rejection is required' })
-      .trim()
-      .min(1, { message: 'A justification comment is required when rejecting a workflow' })
-      .max(1000, { message: 'Rejection reason cannot exceed 1000 characters' }),
-  })
-  .strict();
-
-export const workflowInstanceDelegateSchema = z
-  .object({
-    delegate_user_id: uuidSchema,
-    comments: z.string().trim().max(1000).optional().nullable(),
-  })
-  .strict();
-
-export const listWorkflowInstancesQuerySchema = z
-  .object({
-    page: z.coerce.number().int().min(1).optional().default(1),
-    limit: z.coerce.number().int().min(1).max(100).optional().default(10),
-    status: z.enum(['pending', 'in_progress', 'approved', 'rejected', 'cancelled']).optional(),
-    workflow_id: uuidSchema.optional(),
-    scope: z.enum(['mine', 'all']).optional(),
-  });
-
 // ─── 7. Notifications Schemas ─────────────────────────────────────────────────
 
 export const listNotificationsQuerySchema = z
@@ -467,3 +383,7 @@ export const aiExtractFieldsSchema = z
     document_id: uuidSchema.optional(),
   })
   .strict();
+
+// ─── 11. Unattended RPA Automation Schemas ────────────────────────────────────
+// Automation never casts human approval decisions; the job controls live in
+// workflow.schemas.ts (botRunSchema / botUpdateSchema).

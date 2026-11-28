@@ -1,0 +1,24 @@
+flowchart LR
+  Worker@{ shape: person, label: "Automation Worker" }
+  Scheduler@{ shape: person, label: "Job Scheduler" }
+  subgraph SYS["IU-DWAS Automation Services"]
+    direction TB
+    UC1([Extract document text])
+    UC2([Calculate SHA-256 hash])
+    UC3([Validate student fields])
+    UC4([Generate QR certificate])
+    UC5([Deliver in-app notifications])
+    UC6([Archive completed requests])
+    UC7([Record audit events])
+  end
+  Worker --> UC1
+  Worker --> UC2
+  Worker --> UC3
+  Worker --> UC4
+  Worker --> UC5
+  Worker --> UC6
+  Worker --> UC7
+  Scheduler --> UC1
+  Scheduler --> UC4
+  Scheduler --> UC6
+  UC3 -.->|include| UC2

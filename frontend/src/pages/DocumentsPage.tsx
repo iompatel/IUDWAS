@@ -14,8 +14,8 @@ import { AppleBadge } from '../components/ui/AppleBadge';
 import { AppleModal } from '../components/ui/AppleModal';
 import { AppleSegmentedControl } from '../components/ui/AppleSegmentedControl';
 import { DataTable, Column } from '../components/ui/DataTable';
-import { LoadingSpinner } from '../components/ui/LoadingSpinner';
-import { EmptyState } from '../components/ui/EmptyState';
+import { PageHeader } from '../components/ui/PageHeader';
+import { LoadingSpinner, EmptyState } from '../components/ui/LoadingSpinner';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import {
   FileText,
@@ -215,7 +215,7 @@ export const DocumentsPage: React.FC = () => {
       formData.append('tags', JSON.stringify(uploadTags));
 
       const created = (await api.documents.upload(formData))?.data as DocumentItem | undefined;
-      showToast('success', 'Document Uploaded', 'Document processed with AI OCR and saved.');
+      showToast('success', 'Document Uploaded', 'Stored securely and queued for real PDF/OCR extraction.');
       celebrate();
       setIsUploadModalOpen(false);
       resetUploadForm();
@@ -404,40 +404,49 @@ export const DocumentsPage: React.FC = () => {
       header: 'Actions',
       cell: (row) => (
         <div className="flex items-center gap-1.5 justify-end">
-          <button
+          <AppleButton
+            variant="ghost"
+            size="sm"
+            icon={<BookOpen className="w-4 h-4" />}
             onClick={() => setPreviewDoc(row)}
-            className="p-2 rounded-lg text-neutral-500 hover:text-apple-blue hover:bg-blue-500/10"
             title="Preview PDF / File in browser"
             aria-label={`Preview ${row.title || 'document'}`}
           >
-            <BookOpen className="w-5 h-5" />
-          </button>
-          <button
+            Preview
+          </AppleButton>
+          <AppleButton
+            variant="ghost"
+            size="sm"
+            icon={<Eye className="w-4 h-4" />}
             onClick={() => openDocumentDetails(row)}
-            className="p-2 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10"
             title="Inspect Details & OCR"
+            aria-label={`Inspect ${row.title || 'document'}`}
           >
-            <Eye className="w-5 h-5" />
-          </button>
-          <button
+            Details
+          </AppleButton>
+          <AppleButton
+            variant="ghost"
+            size="sm"
+            icon={<Download className="w-4 h-4" />}
+            disabled={downloadingId === row.document_id}
             onClick={() =>
               handleDownload(row.document_id, row.file_name || row.title || 'document')
             }
-            disabled={downloadingId === row.document_id}
-            className="p-2 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-40"
             title="Download Document"
             aria-label={`Download ${row.title || 'document'}`}
           >
-            <Download className={`w-5 h-5 ${downloadingId === row.document_id ? 'animate-pulse' : ''}`} />
-          </button>
-          <button
+            Download
+          </AppleButton>
+          <AppleButton
+            variant="destructive"
+            size="sm"
+            icon={<Trash2 className="w-4 h-4" />}
             onClick={() => handleDeleteRequest(row)}
-            className="p-2 rounded-lg text-neutral-400 hover:text-apple-red hover:bg-red-500/10"
             title="Delete Document"
             aria-label={`Delete ${row.title || 'document'}`}
           >
-            <Trash2 className="w-5 h-5" />
-          </button>
+            Delete
+          </AppleButton>
         </div>
       ),
     },
@@ -445,34 +454,29 @@ export const DocumentsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-apple-fade-in">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
-            Document Vault
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Store, OCR extract, version, and manage institutional university records.
-          </p>
-        </div>
-
-        <AppleButton
-          variant="primary"
-          size="md"
-          icon={<Upload className="w-5 h-5" />}
-          onClick={() => setIsUploadModalOpen(true)}
-        >
-          Upload Document
-        </AppleButton>
-      </div>
+      <PageHeader
+        eyebrow="Records"
+        title="Document vault"
+        description="Upload, extract text from, version, and manage university documents within your access scope."
+        actions={
+          <AppleButton
+            variant="primary"
+            size="md"
+            icon={<Upload className="h-4 w-4" />}
+            onClick={() => setIsUploadModalOpen(true)}
+          >
+            Upload document
+          </AppleButton>
+        }
+      />
 
       {/* Filter and View Controls Toolbar */}
-      <AppleCard className="p-4 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+      <AppleCard className="space-y-4 p-3.5">
+        <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-3">
             <AppleInput
-              placeholder="Search by title, filename, or OCR text..."
-              icon={<Search className="w-5 h-5" />}
+              placeholder="Search title, filename, or OCR text"
+              icon={<Search className="h-4 w-4" />}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -483,7 +487,7 @@ export const DocumentsPage: React.FC = () => {
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
             >
-              <option value="">All Categories</option>
+              <option value="">All categories</option>
               {categories.map((c) => (
                 <option key={c.category_id} value={c.category_id}>
                   {c.name}
@@ -498,7 +502,7 @@ export const DocumentsPage: React.FC = () => {
               onChange={(e) => setDepartmentId(e.target.value)}
               aria-label="Filter by department"
             >
-              <option value="">All Departments</option>
+              <option value="">All departments</option>
               {departments.map((d) => (
                 <option key={d.department_id} value={d.department_id}>
                   {d.name}
@@ -515,7 +519,7 @@ export const DocumentsPage: React.FC = () => {
             >
               <option value="active">Active</option>
               <option value="archived">Archived</option>
-              <option value="deleted">Trash</option>
+              <option value="deleted">Recently deleted</option>
             </AppleSelect>
           </div>
 
@@ -556,7 +560,7 @@ export const DocumentsPage: React.FC = () => {
               description="No records match your criteria."
             />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {documents.map((doc) => (
                 <AppleCard
                   key={doc.document_id}
@@ -566,25 +570,25 @@ export const DocumentsPage: React.FC = () => {
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between">
-                      <div className="p-3 rounded-2xl bg-apple-blue/10 text-apple-blue">
-                        <FileText className="w-6 h-6" />
-                      </div>
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-apple-blue/10 text-apple-blue dark:bg-[#0A84FF]/20 dark:text-[#6BB6FF]">
+                        <FileText className="h-5 w-5" />
+                      </span>
                       <AppleBadge variant="blue" size="sm">
                         v{doc.version}
                       </AppleBadge>
                     </div>
 
                     <div>
-                      <h4 className="text-sm font-bold text-neutral-900 dark:text-white line-clamp-1">
+                      <h4 className="line-clamp-1 text-[13px] font-semibold text-[color:var(--label-primary)]">
                         {doc.title}
                       </h4>
-                      <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 line-clamp-2">
+                      <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[color:var(--label-secondary)]">
                         {doc.ocr_text || doc.file_name}
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-black/5 dark:border-white/5 flex items-center justify-between text-xs text-neutral-400">
+                  <div className="flex items-center justify-between border-t border-[color:var(--separator)] pt-3 text-[11px] text-[color:var(--label-tertiary)]">
                     <span>{(doc.file_size / 1024).toFixed(0)} KB</span>
                     <span>{new Date(doc.created_at).toLocaleDateString()}</span>
                   </div>
@@ -617,7 +621,7 @@ export const DocumentsPage: React.FC = () => {
           {/* Drag & Drop File Box */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-black/15 dark:border-white/15 hover:border-apple-blue dark:hover:border-apple-blue rounded-2xl p-6 text-center cursor-pointer transition-colors apple-press bg-black/[0.01] dark:bg-white/[0.02]"
+            className="apple-press cursor-pointer rounded-2xl border-2 border-dashed border-[color:var(--separator-strong)] bg-[color:var(--fill)] p-6 text-center transition-colors hover:border-apple-blue/60"
           >
             <input
               ref={fileInputRef}
@@ -631,13 +635,13 @@ export const DocumentsPage: React.FC = () => {
               }}
             />
             <div className="flex flex-col items-center gap-2">
-              <div className="p-3 rounded-full bg-apple-blue/10 text-apple-blue">
-                <Upload className="w-6 h-6" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-apple-blue/10 text-apple-blue dark:bg-[#0A84FF]/20 dark:text-[#6BB6FF]">
+                <Upload className="h-5 w-5" />
               </div>
-              <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+              <p className="text-[13px] font-semibold text-[color:var(--label-primary)]">
                 {uploadFile ? uploadFile.name : 'Click to browse or drag file here'}
               </p>
-              <p className="text-xs text-neutral-400">
+              <p className="text-[11px] text-[color:var(--label-tertiary)]">
                 Supports PDF, DOCX, XLSX, PNG, JPG (up to 50MB)
               </p>
             </div>
@@ -789,8 +793,8 @@ export const DocumentsPage: React.FC = () => {
                   <Sparkles className="w-4 h-4 text-apple-purple" />
                   AI Extracted OCR Content
                 </h4>
-                <AppleBadge variant="teal" size="sm">
-                  OCR Extracted
+                <AppleBadge variant={selectedDoc.verification_status === 'VALIDATED' || selectedDoc.verification_status === 'READY_FOR_HUMAN_REVIEW' || selectedDoc.verification_status === 'EXTRACTED' ? 'teal' : selectedDoc.verification_status === 'CORRECTION_REQUIRED' || selectedDoc.verification_status === 'MANUAL_REVIEW_REQUIRED' ? 'orange' : 'purple'} size="sm" dot>
+                  {(selectedDoc.verification_status || 'PENDING').replace(/_/g, ' ')}
                 </AppleBadge>
               </div>
               <div className="p-4 rounded-2xl bg-black/[0.03] dark:bg-black/40 border border-black/5 dark:border-white/5 font-mono text-xs text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap max-h-48 overflow-y-auto leading-relaxed">
@@ -816,20 +820,22 @@ export const DocumentsPage: React.FC = () => {
                       </div>
                       <p className="text-neutral-500 mt-0.5">{v.change_description} · {new Date(v.created_at).toLocaleDateString()}</p>
                     </div>
-                    <button
+                    <AppleButton
+                      variant="ghost"
+                      size="sm"
+                      icon={<Download className="w-4 h-4" />}
+                      disabled={downloadingId === selectedDoc.document_id}
                       onClick={() =>
                         handleDownload(
                           selectedDoc.document_id,
                           `${selectedDoc.file_name || selectedDoc.title || 'document'}-v${v.version_number}`
                         )
                       }
-                      disabled={downloadingId === selectedDoc.document_id}
-                      className="p-2 rounded-lg text-neutral-500 hover:text-apple-blue hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-40"
                       title="Download this version"
                       aria-label={`Download version ${v.version_number}`}
                     >
-                      <Download className="w-5 h-5" />
-                    </button>
+                      Download
+                    </AppleButton>
                   </div>
                 ))}
               </div>

@@ -27,8 +27,13 @@ function env(key: string, fallback: number): number {
 export const AUTH = {
   /** Rolling window for IP-based auth limiting (ms) */
   IP_WINDOW_MS:   env('RATE_AUTH_IP_WINDOW_MS', 15 * 60 * 1000),
-  /** Max requests per IP within that window */
-  IP_MAX:         env('RATE_AUTH_IP_MAX', 20),
+  /**
+   * Max FAILED auth requests per IP within that window. Successful logins are
+   * not counted (see authIpLimiter), so this budget is reserved for brute-force
+   * attempts. It is deliberately higher than a single user needs because a
+   * university NAT/campus proxy can put hundreds of people behind one IP.
+   */
+  IP_MAX:         env('RATE_AUTH_IP_MAX', 100),
 
   /**
    * Per-account (email) exponential backoff.

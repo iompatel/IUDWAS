@@ -216,6 +216,18 @@ export function validateFileContent(filePath: string, originalName: string): { v
         break;
       }
 
+      case '.webp': {
+        const isWebp = header.subarray(0, 4).toString('ascii') === 'RIFF' && header.subarray(8, 12).toString('ascii') === 'WEBP';
+        if (!isWebp) return { valid: false, reason: 'File content does not match WEBP image signature' };
+        break;
+      }
+
+      case '.gif': {
+        const signature = header.subarray(0, 6).toString('ascii');
+        if (signature !== 'GIF87a' && signature !== 'GIF89a') return { valid: false, reason: 'File content does not match GIF image signature' };
+        break;
+      }
+
       case '.txt': {
         // Plain text must not contain binary NULL bytes in the first chunk
         for (let i = 0; i < Math.min(bytesRead, 512); i++) {

@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../services/api';
 import { Department } from '../types';
-import { AppleCard } from '../components/ui/AppleCard';
+import { AuthShell } from '../components/layout/AuthShell';
 import { AppleInput } from '../components/ui/AppleInput';
 import { AppleSelect } from '../components/ui/AppleSelect';
 import { AppleButton } from '../components/ui/AppleButton';
@@ -14,7 +14,7 @@ export const RegisterPage: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('STUDENT');
+  const role = 'STUDENT';
   const [departmentId, setDepartmentId] = useState('');
   const [employeeId, setEmployeeId] = useState('');
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -24,27 +24,26 @@ export const RegisterPage: React.FC = () => {
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  // Authenticated users don't need the registration page
   if (user) {
     return <Navigate to="/dashboard" replace />;
   }
 
   useEffect(() => {
-    api.departments.list().then((res) => setDepartments(res.data)).catch(() => {});
+    api.departments.publicList().then((res) => setDepartments(res.data)).catch(() => {});
   }, []);
 
-  const handleRegister = async (e: React.FormEvent) => {
+  const handleRegister = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName || !email || !password) {
-      showToast('warning', 'Missing Fields', 'Please complete all required fields');
+    if (!fullName || !email || !password || !departmentId || !employeeId) {
+      showToast('warning', 'Missing fields', 'Complete every required field to create your account.');
       return;
     }
     if (password.length < 6) {
-      showToast('warning', 'Weak Password', 'Password must be at least 6 characters');
+      showToast('warning', 'Password too short', 'Use at least 6 characters.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showToast('warning', 'Invalid Email', 'Enter a valid email address');
+      showToast('warning', 'Invalid email', 'Enter a valid email address.');
       return;
     }
 
@@ -58,112 +57,109 @@ export const RegisterPage: React.FC = () => {
         department_id: departmentId || undefined,
         employee_id: employeeId || undefined,
       });
-      showToast('success', 'Registration Successful', 'Welcome to IUDWAS!');
+      showToast('success', 'Account created', 'Welcome to IUDWAS.');
       navigate('/dashboard');
     } catch (err: any) {
-      showToast('error', 'Registration Failed', err.message);
+      showToast('error', 'Registration failed', err.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, [fullName, email, password, role, departmentId, employeeId, register, showToast, navigate]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-neutral-100 via-neutral-200 to-blue-50 dark:from-black dark:via-[#121214] dark:to-[#1a1c2e]">
-      <div className="w-full max-w-lg space-y-6 animate-apple-fade-in">
-        <div className="text-center space-y-2">
-          <div className="inline-flex w-14 h-14 rounded-3xl bg-gradient-to-tr from-apple-blue to-apple-purple items-center justify-center text-white font-black text-2xl shadow-apple-card">
-            IU
-          </div>
-          <h2 className="text-2xl font-bold text-neutral-900 dark:text-white tracking-tight">
-            Create University Account
-          </h2>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            Join the Intelligent University Document & Workflow Automation System
-          </p>
-        </div>
+    <AuthShell
+      title="Create your account"
+      description="Student registration is open. Department and faculty accounts are provisioned by a university administrator."
+      footer={
+        <p className="pb-2 text-center text-[12px] text-[color:var(--label-tertiary)]">
+          © {new Date().getFullYear()} IUDWAS · University document service
+        </p>
+      }
+    >
+      <form onSubmit={handleRegister} className="space-y-4">
+        <AppleInput
+          label="Full name"
+          placeholder="Jane Doe"
+          icon={<User className="h-[18px] w-[18px]" />}
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          required
+          autoComplete="name"
+          autoFocus
+        />
 
-        <AppleCard className="p-8 space-y-6">
-          <form onSubmit={handleRegister} className="space-y-4">
-            <AppleInput
-              label="Full Name *"
-              placeholder="e.g. Jane Doe"
-              icon={<User className="w-5 h-5" />}
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              required
-            />
+        <AppleInput
+          label="University email"
+          type="email"
+          placeholder="name@iudwas.edu"
+          icon={<Mail className="h-[18px] w-[18px]" />}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          autoComplete="email"
+        />
 
-            <AppleInput
-              label="University Email *"
-              type="email"
-              placeholder="e.g. j.doe@iudwas.edu"
-              icon={<Mail className="w-5 h-5" />}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+        <AppleInput
+          label="Password"
+          type="password"
+          placeholder="At least 6 characters"
+          icon={<Lock className="h-[18px] w-[18px]" />}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          autoComplete="new-password"
+          hint="Use at least 6 characters."
+        />
 
-            <AppleInput
-              label="Password (at least 6 characters) *"
-              type="password"
-              placeholder="••••••••"
-              icon={<Lock className="w-5 h-5" />}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+        <AppleSelect
+          label="Department"
+          value={departmentId}
+          onChange={(e) => setDepartmentId(e.target.value)}
+          required
+        >
+          <option value="">Select your department</option>
+          {departments.map((d) => (
+            <option key={d.department_id} value={d.department_id}>
+              {d.name} ({d.code})
+            </option>
+          ))}
+        </AppleSelect>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <AppleSelect
-                label="Role *"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-              >
-                <option value="STUDENT">Student</option>
-                <option value="FACULTY">Faculty Member</option>
-              </AppleSelect>
+        <AppleInput
+          label="Enrollment number"
+          placeholder="STU-2026-0099"
+          icon={<IdCard className="h-[18px] w-[18px]" />}
+          value={employeeId}
+          onChange={(e) => setEmployeeId(e.target.value)}
+          autoComplete="username"
+          required
+        />
 
-              <AppleSelect
-                label="Department"
-                value={departmentId}
-                onChange={(e) => setDepartmentId(e.target.value)}
-              >
-                <option value="">Select Department (Optional)</option>
-                {departments.map((d) => (
-                  <option key={d.department_id} value={d.department_id}>
-                    {d.name} ({d.code})
-                  </option>
-                ))}
-              </AppleSelect>
-            </div>
+        <AppleButton
+          type="submit"
+          variant="primary"
+          size="lg"
+          className="mt-2 w-full"
+          loading={loading}
+          disabled={loading}
+        >
+          Create account
+        </AppleButton>
+      </form>
 
-            <AppleInput
-              label="Student / Employee ID"
-              placeholder="e.g. STU-2026-0099"
-              icon={<IdCard className="w-5 h-5" />}
-              value={employeeId}
-              onChange={(e) => setEmployeeId(e.target.value)}
-            />
+      <p className="mt-6 rounded-xl border border-[color:var(--separator)] bg-[color:var(--fill)] px-3.5 py-3 text-[11px] leading-relaxed text-[color:var(--label-secondary)]">
+        Public registration creates student accounts only. Staff accounts are created by a super administrator and scoped to a department.
+      </p>
 
-            <AppleButton
-              type="submit"
-              variant="primary"
-              size="lg"
-              className="w-full mt-2"
-              loading={loading}
-            >
-              Create Account
-            </AppleButton>
-          </form>
-        </AppleCard>
-
-        <div className="text-center text-xs text-neutral-500 dark:text-neutral-400">
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-apple-blue hover:underline">
-            Sign In
-          </Link>
-        </div>
-      </div>
-    </div>
+      <p className="mt-6 text-center text-[13px] text-[color:var(--label-secondary)]">
+        Already have an account?{' '}
+        <Link
+          to="/login"
+          className="rounded-md font-semibold text-apple-blue transition-colors hover:text-apple-blue-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apple-blue/40"
+        >
+          Sign in
+        </Link>
+      </p>
+    </AuthShell>
   );
 };

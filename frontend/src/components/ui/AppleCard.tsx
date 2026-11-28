@@ -8,32 +8,35 @@ interface AppleCardProps extends React.HTMLAttributes<HTMLDivElement> {
   inset?: boolean;
 }
 
+/**
+ * Grouped content surface.
+ * Default is an opaque grouped card (legible over any canvas); pass `glass`
+ * only for floating chrome such as sheets and popovers.
+ */
 export const AppleCard: React.FC<AppleCardProps> = ({
   children,
   className = '',
   hoverable = false,
-  glass = true,
+  glass = false,
   inset = false,
   onClick,
   ...props
 }) => {
   const surfaceClasses = glass
-    ? 'glass-card shadow-apple-card border-t border-white/60 dark:border-white/10'
-    : 'bg-white dark:bg-[#1C1C1E] border border-black/5 dark:border-white/10 shadow-apple-card';
+    ? 'material-panel'
+    : 'surface-card';
 
   const hoverClasses = hoverable
-    ? 'apple-hover-lift cursor-pointer'
+    ? 'apple-hover-lift cursor-pointer hover:border-apple-blue/20'
     : '';
 
-  const insetClasses = inset ? 'rounded-3xl p-6 sm:p-7' : 'rounded-3xl p-5 sm:p-6';
+  const insetClasses = inset ? 'rounded-[26px] p-6 sm:p-8' : 'rounded-[22px] p-5 sm:p-6';
 
-  // Cards that trigger navigation on click must be keyboard operable too:
-  // focusable, announced as buttons, and activated with Enter/Space (M21).
   const interactive = typeof onClick === 'function';
 
   return (
     <div
-      className={`relative overflow-hidden transition-all ${surfaceClasses} ${insetClasses} ${hoverClasses} ${className}`}
+      className={`relative overflow-hidden ${surfaceClasses} ${insetClasses} ${hoverClasses} ${className}`}
       onClick={onClick}
       role={interactive && !props['role'] ? 'button' : props['role']}
       tabIndex={interactive && props['tabIndex'] === undefined ? 0 : props['tabIndex']}

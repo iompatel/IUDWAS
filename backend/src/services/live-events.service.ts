@@ -5,9 +5,9 @@
  *
  * ROLE & PURPOSE:
  * A tiny in-process pub/sub hub that lets every controller announce
- * "something changed" (a document was uploaded, a workflow step was approved,
- * a notification arrived) and the SSE endpoint fan those signals out to all
- * connected browser sessions so pages refresh themselves in real time.
+ * "something changed" (a document was uploaded, a notification arrived) and
+ * the SSE endpoint fan those signals out to all connected browser sessions so
+ * pages refresh themselves in real time.
  *
  * DESIGN NOTE — SECURITY:
  * Event payloads carry ONLY coarse keys (resource type, entity id, actor id).
@@ -21,7 +21,8 @@ import { EventEmitter } from 'events';
 export interface LiveEvent {
   type:
     | 'document:changed'
-    | 'workflow:changed'
+    | 'request:changed'
+    | 'automation:changed'
     | 'notification:changed'
     | 'user:changed'
     | 'system:changed';

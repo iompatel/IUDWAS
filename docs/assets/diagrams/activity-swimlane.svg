@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1370" viewBox="0 60 1180 1370" role="img" aria-labelledby="title desc">
+<title id="title">Activity Diagram — Service Request Lifecycle with Swimlanes</title>
+<desc id="desc">Swimlane activity diagram across Student, Automation Worker, Department Admin, Faculty and Certificate Service lanes.</desc>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3.5" orient="auto" markerUnits="strokeWidth">
+    <path d="M0,0 L0,7 L9,3.5 z" fill="#8e8e93"/>
+  </marker>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#0f172a" flood-opacity="0.08"/>
+  </filter>
+</defs>
+<rect x="0" y="0" width="1180" height="1430" fill="#ffffff"/>
+<rect x="40" y="78" width="212" height="1322" rx="14" fill="#f5f9ff" stroke="#e5e5ea"/>
+<rect x="40" y="78" width="212" height="44" rx="14" fill="#007aff" opacity="0.12"/>
+<text x="146" y="105" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="800" letter-spacing="0.06em" fill="#007aff">STUDENT</text>
+<rect x="260" y="78" width="212" height="1322" rx="14" fill="#f7f7ff" stroke="#e5e5ea"/>
+<rect x="260" y="78" width="212" height="44" rx="14" fill="#5856d6" opacity="0.12"/>
+<text x="366" y="105" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="800" letter-spacing="0.06em" fill="#5856d6">AUTOMATION WORKER</text>
+<rect x="480" y="78" width="212" height="1322" rx="14" fill="#f4fbfc" stroke="#e5e5ea"/>
+<rect x="480" y="78" width="212" height="44" rx="14" fill="#30b0c7" opacity="0.12"/>
+<text x="586" y="105" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="800" letter-spacing="0.06em" fill="#30b0c7">DEPARTMENT ADMIN</text>
+<rect x="700" y="78" width="212" height="1322" rx="14" fill="#fffaf2" stroke="#e5e5ea"/>
+<rect x="700" y="78" width="212" height="44" rx="14" fill="#ff9f0a" opacity="0.12"/>
+<text x="806" y="105" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="800" letter-spacing="0.06em" fill="#ff9f0a">FACULTY</text>
+<rect x="920" y="78" width="212" height="1322" rx="14" fill="#f5fcf7" stroke="#e5e5ea"/>
+<rect x="920" y="78" width="212" height="44" rx="14" fill="#34c759" opacity="0.12"/>
+<text x="1026" y="105" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="800" letter-spacing="0.06em" fill="#34c759">CERTIFICATE SERVICE</text>
+<text x="40" y="38" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="21" font-weight="800" fill="#1d1d1f">Activity Diagram — Service Request Lifecycle</text>
+<text x="40" y="60" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#6e6e73">Swimlanes show who performs each action, from submission through automated validation, human approval and certificate delivery.</text>
+<circle cx="146" cy="152" r="14" fill="#1d1d1f"/>
+<text x="146" y="180" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="700" fill="#6e6e73">Start</text>
+<rect x="57" y="216" width="178" height="58" rx="12" fill="#eaf3ff" stroke="#007aff" stroke-width="1.6"/>
+<text x="146" y="240.83333333333334" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="146" dy="0">Submit request +</tspan><tspan x="146" dy="17">supporting document</tspan></text>
+<rect x="57" y="403" width="178" height="54" rx="12" fill="#eaf3ff" stroke="#007aff" stroke-width="1.6"/>
+<text x="146" y="425.8333333333333" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="146" dy="0">Correct and</tspan><tspan x="146" dy="17">resubmit</tspan></text>
+<rect x="57" y="1213" width="178" height="54" rx="12" fill="#eaf3ff" stroke="#007aff" stroke-width="1.6"/>
+<text x="146" y="1235.8333333333333" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="146" dy="0">Download signed</tspan><tspan x="146" dy="17">certificate</tspan></text>
+<circle cx="146" cy="1340" r="15" fill="none" stroke="#1d1d1f" stroke-width="2"/>
+<circle cx="146" cy="1340" r="8" fill="#1d1d1f"/>
+<text x="146" y="1372" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="700" fill="#6e6e73">End</text>
+<rect x="277" y="218" width="178" height="54" rx="12" fill="#efeeff" stroke="#5856d6" stroke-width="1.6"/>
+<text x="366" y="240.83333333333334" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="366" dy="0">Extract text and</tspan><tspan x="366" dy="17">calculate file hash</tspan></text>
+<rect x="277" y="323" width="178" height="54" rx="12" fill="#efeeff" stroke="#5856d6" stroke-width="1.6"/>
+<text x="366" y="345.8333333333333" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="366" dy="0">Compare name and</tspan><tspan x="366" dy="17">enrolment number</tspan></text>
+<polygon points="366,425 446,470 366,515 286,470" fill="#fff8e6" stroke="#ff9f0a" stroke-width="1.6"/>
+<text x="366" y="466.5" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#1d1d1f"><tspan x="366" dy="0">Fields</tspan><tspan x="366" dy="15">match?</tspan></text>
+<rect x="277" y="563" width="178" height="54" rx="12" fill="#fff0ef" stroke="#ff3b30" stroke-width="1.6"/>
+<text x="366" y="585.8333333333334" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="366" dy="0">Mark</tspan><tspan x="366" dy="17">NEEDS_CORRECTION</tspan></text>
+<rect x="497" y="441" width="178" height="58" rx="12" fill="#e7f8fb" stroke="#30b0c7" stroke-width="1.6"/>
+<text x="586" y="465.8333333333333" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="586" dy="0">Review request and</tspan><tspan x="586" dy="17">supporting documents</tspan></text>
+<polygon points="586,544 668.5,590 586,636 503.5,590" fill="#fff8e6" stroke="#ff9f0a" stroke-width="1.6"/>
+<text x="586" y="586.5" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#1d1d1f"><tspan x="586" dy="0">Department</tspan><tspan x="586" dy="15">decision</tspan></text>
+<rect x="497" y="681" width="178" height="58" rx="12" fill="#fff0ef" stroke="#ff3b30" stroke-width="1.6"/>
+<text x="586" y="705.8333333333334" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="586" dy="0">Record rejection</tspan><tspan x="586" dy="17">reason</tspan></text>
+<rect x="717" y="563" width="178" height="54" rx="12" fill="#fff4e5" stroke="#ff9f0a" stroke-width="1.6"/>
+<text x="806" y="585.8333333333334" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="806" dy="0">Review assigned</tspan><tspan x="806" dy="17">academic case</tspan></text>
+<polygon points="806,665 886,710 806,755 726,710" fill="#fff8e6" stroke="#ff9f0a" stroke-width="1.6"/>
+<text x="806" y="706.5" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#1d1d1f"><tspan x="806" dy="0">Faculty</tspan><tspan x="806" dy="15">decision</tspan></text>
+<rect x="717" y="803" width="178" height="54" rx="12" fill="#fff0ef" stroke="#ff3b30" stroke-width="1.6"/>
+<text x="806" y="825.8333333333334" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="806" dy="0">Record rejection</tspan><tspan x="806" dy="17">reason</tspan></text>
+<rect x="937" y="683" width="178" height="54" rx="12" fill="#eaf9ef" stroke="#34c759" stroke-width="1.6"/>
+<text x="1026" y="705.8333333333334" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="1026" dy="0">Render official PDF</tspan><tspan x="1026" dy="17">and QR code</tspan></text>
+<rect x="937" y="783" width="178" height="54" rx="12" fill="#eaf9ef" stroke="#34c759" stroke-width="1.6"/>
+<text x="1026" y="805.8333333333334" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="1026" dy="0">Persist certificate</tspan><tspan x="1026" dy="17">and verify code</tspan></text>
+<rect x="937" y="883" width="178" height="54" rx="12" fill="#eaf9ef" stroke="#34c759" stroke-width="1.6"/>
+<text x="1026" y="905.8333333333334" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="1026" dy="0">Notify applicant —</tspan><tspan x="1026" dy="17">certificate ready</tspan></text>
+<rect x="937" y="1003" width="178" height="54" rx="12" fill="#eaf9ef" stroke="#34c759" stroke-width="1.6"/>
+<text x="1026" y="1025.8333333333333" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#1d1d1f"><tspan x="1026" dy="0">Notify applicant —</tspan><tspan x="1026" dy="17">request rejected</tspan></text>
+<circle cx="1026" cy="1130" r="15" fill="none" stroke="#1d1d1f" stroke-width="2"/>
+<circle cx="1026" cy="1130" r="8" fill="#1d1d1f"/>
+<text x="1026" y="1162" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="700" fill="#6e6e73">End</text>
+<path d="M 146 166 L 146 216" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 235 245 L 277 245" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 366 272 L 366 323" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 366 377 L 366 425" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 446 470 L 497 470" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<rect x="455.1" y="438" width="29.799999999999997" height="20" rx="6" fill="#ffffff" stroke="#e5e5ea"/>
+<text x="470" y="452" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#6e6e73">Yes</text>
+<path d="M 366 515 L 366 563" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 277 590 L 252 590 L 252 430 L 235 430" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<rect x="380.4" y="530" width="23.2" height="20" rx="6" fill="#ffffff" stroke="#e5e5ea"/>
+<text x="392" y="544" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#6e6e73">No</text>
+<path d="M 146 403 L 146 300 L 366 300 L 366 323" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<rect x="168.6" y="272" width="62.8" height="20" rx="6" fill="#ffffff" stroke="#e5e5ea"/>
+<text x="200" y="286" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#6e6e73">resubmit</text>
+<path d="M 586 499 L 586 544" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 668 590 L 717 590" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<rect x="649.2" y="558" width="49.599999999999994" height="20" rx="6" fill="#ffffff" stroke="#e5e5ea"/>
+<text x="674" y="572" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#6e6e73">Verify</text>
+<path d="M 586 636 L 586 681" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<rect x="589.2" y="650" width="49.599999999999994" height="20" rx="6" fill="#ffffff" stroke="#e5e5ea"/>
+<text x="614" y="664" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#6e6e73">Reject</text>
+<path d="M 806 617 L 806 665" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 886 710 L 937 710" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<rect x="887.9" y="658" width="56.199999999999996" height="20" rx="6" fill="#ffffff" stroke="#e5e5ea"/>
+<text x="916" y="672" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#6e6e73">Approve</text>
+<path d="M 806 755 L 806 803" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<rect x="809.2" y="772" width="49.599999999999994" height="20" rx="6" fill="#ffffff" stroke="#e5e5ea"/>
+<text x="834" y="786" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#6e6e73">Reject</text>
+<path d="M 1026 737 L 1026 783" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 1026 837 L 1026 883" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 937 910 L 146 910 L 146 1213" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<rect x="198.9" y="878" width="122.19999999999999" height="20" rx="6" fill="#ffffff" stroke="#e5e5ea"/>
+<text x="260" y="892" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#6e6e73">certificate ready</text>
+<path d="M 146 1267 L 146 1325" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 586 739 L 586 985 L 1026 985 L 1026 1003" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<rect x="858.2" y="952" width="115.6" height="20" rx="6" fill="#ffffff" stroke="#e5e5ea"/>
+<text x="916" y="966" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#6e6e73">rejection notice</text>
+<path d="M 806 857 L 806 985" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+<path d="M 1026 1057 L 1026 1105" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" />
+</svg>

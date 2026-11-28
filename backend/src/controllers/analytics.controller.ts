@@ -4,22 +4,19 @@
  * ============================================================================
  * 
  * ROLE & PURPOSE:
- * Computes institutional performance telemetry, workflow SLA turnaround velocities,
- * user role distributions, department activity distributions, and user-specific
- * workspace KPI summaries.
+ * Computes institutional performance telemetry, user role distributions,
+ * department activity distributions, and user-specific workspace KPI summaries.
  * 
  * WHAT THIS MODULE DOES:
  * 1. `getAdminMetrics()`:
  *    - Aggregates system-wide key metrics: total users, active accounts,
- *      vault documents, pending/approved/rejected requests, and active departments.
+ *      vault documents, unread notifications, and active departments.
  *    - Breaks down user counts by role and department.
- *    - Summarizes document distribution by category.
- *    - Calculates workflow SLA turnaround velocity and approval rates.
+ *    - Summarizes document distribution by category and status.
  *    - Gathers recent chronological activity timeline.
  * 2. `getUserMetrics()`:
  *    - Tailors real-time dashboard KPIs for the authenticated user (my documents,
- *      my pending requests, my approved requests, my rejected requests, unread
- *      notifications, and actionable approvals waiting in queue).
+ *      unread notifications, and recent documents).
  * ============================================================================
  */
 
@@ -36,12 +33,10 @@ export class AnalyticsController {
       const totalUsers = (db.prepare('SELECT COUNT(*) as c FROM users').get() as any).c;
       const activeUsers = (db.prepare('SELECT COUNT(*) as c FROM users WHERE is_active = 1').get() as any).c;
       const totalDocuments = (db.prepare("SELECT COUNT(*) as c FROM documents WHERE status != 'deleted'").get() as any).c;
-      const pendingWorkflows = (db.prepare("SELECT COUNT(*) as c FROM workflow_instances WHERE status IN ('pending', 'in_progress')").get() as any).c;
-      const approvedWorkflows = (db.prepare("SELECT COUNT(*) as c FROM workflow_instances WHERE status = 'approved'").get() as any).c;
-      const rejectedWorkflows = (db.prepare("SELECT COUNT(*) as c FROM workflow_instances WHERE status = 'rejected'").get() as any).c;
       const totalDepartments = (db.prepare('SELECT COUNT(*) as c FROM departments WHERE is_active = 1').get() as any).c;
-      const totalWorkflows = (db.prepare('SELECT COUNT(*) as c FROM workflows WHERE is_active = 1').get() as any).c;
       const unreadAlerts = (db.prepare('SELECT COUNT(*) as c FROM notifications WHERE is_read = 0').get() as any).c;
+      const activeRequests = (db.prepare("SELECT COUNT(*) as c FROM document_requests WHERE status NOT IN ('READY','CLOSED','REJECTED','FAILED')").get() as any).c;
+      const failedAutomationJobs = (db.prepare("SELECT COUNT(*) as c FROM automation_jobs WHERE status = 'FAILED'").get() as any).c;
 
       // Users by Role
       const usersByRole = db.prepare(`
@@ -74,13 +69,6 @@ export class AnalyticsController {
         GROUP BY status
       `).all() as any[];
 
-      // Workflow Status Breakdown
-      const workflowsByStatus = db.prepare(`
-        SELECT status, COUNT(*) as count
-        FROM workflow_instances
-        GROUP BY status
-      `).all() as any[];
-
       // Recent 10 Audit Events
       const recentAudit = db.prepare(`
         SELECT a.log_id, a.action, a.resource_type, a.created_at, u.full_name as user_name, u.email as user_email
@@ -95,18 +83,15 @@ export class AnalyticsController {
           totalUsers,
           activeUsers,
           totalDocuments,
-          pendingWorkflows,
-          approvedWorkflows,
-          rejectedWorkflows,
           totalDepartments,
-          totalWorkflows,
           unreadAlerts,
+          activeRequests,
+          failedAutomationJobs,
         },
         usersByRole,
         usersByDept,
         docsByCategory,
         docsByStatus,
-        workflowsByStatus,
         recentAudit,
       });
     } catch (err: any) {
@@ -121,39 +106,7 @@ export class AnalyticsController {
 
       // User specific counts
       const myDocuments = (db.prepare("SELECT COUNT(*) as c FROM documents WHERE uploaded_by = ? AND status != 'deleted'").get(user.userId) as any).c;
-      const myPendingRequests = (db.prepare("SELECT COUNT(*) as c FROM workflow_instances WHERE submitted_by = ? AND status IN ('pending', 'in_progress')").get(user.userId) as any).c;
-      const myApprovedRequests = (db.prepare("SELECT COUNT(*) as c FROM workflow_instances WHERE submitted_by = ? AND status = 'approved'").get(user.userId) as any).c;
-      const myRejectedRequests = (db.prepare("SELECT COUNT(*) as c FROM workflow_instances WHERE submitted_by = ? AND status = 'rejected'").get(user.userId) as any).c;
       const unreadNotifications = (db.prepare('SELECT COUNT(*) as c FROM notifications WHERE user_id = ? AND is_read = 0').get(user.userId) as any).c;
-
-      // Pending approvals count for this user
-      let pendingApprovalsCount = 0;
-      if (user.role !== 'STUDENT') {
-        let whereClauses = ["wi.status IN ('pending', 'in_progress')"];
-        let params: any[] = [];
-
-        if (user.role === 'SUPER_ADMIN') {
-          whereClauses.push('(ws.approver_role = \'SUPER_ADMIN\' OR ws.approver_user_id = ?)');
-          params.push(user.userId);
-        } else if (user.role === 'DEPT_ADMIN' || user.role === 'FACULTY') {
-          whereClauses.push(`(
-            (ws.approver_role = ? AND (d.department_id = ? OR w.department_id = ?))
-            OR ws.approver_user_id = ?
-          )`);
-          params.push(user.role, user.departmentId || '', user.departmentId || '', user.userId);
-        }
-
-        const countPending = db.prepare(`
-          SELECT COUNT(*) as c
-          FROM workflow_instances wi
-          JOIN workflows w ON wi.workflow_id = w.workflow_id
-          JOIN documents d ON wi.document_id = d.document_id
-          JOIN workflow_steps ws ON wi.current_step_id = ws.step_id
-          WHERE ${whereClauses.join(' AND ')}
-        `).get(...params) as any;
-
-        pendingApprovalsCount = countPending ? countPending.c : 0;
-      }
 
       // Recent 5 documents
       const recentDocuments = db.prepare(`
@@ -166,29 +119,12 @@ export class AnalyticsController {
         LIMIT 5
       `).all(user.userId) as any[];
 
-      // Recent 5 workflow requests
-      const recentWorkflows = db.prepare(`
-        SELECT wi.*, w.name as workflow_name, d.title as document_title, ws.step_name as current_step_name, ws.step_order as current_step_order
-        FROM workflow_instances wi
-        JOIN workflows w ON wi.workflow_id = w.workflow_id
-        JOIN documents d ON wi.document_id = d.document_id
-        LEFT JOIN workflow_steps ws ON wi.current_step_id = ws.step_id
-        WHERE wi.submitted_by = ?
-        ORDER BY wi.submitted_at DESC
-        LIMIT 5
-      `).all(user.userId) as any[];
-
       sendSuccess(res, {
         summary: {
           myDocuments,
-          myPendingRequests,
-          myApprovedRequests,
-          myRejectedRequests,
           unreadNotifications,
-          pendingApprovalsCount,
         },
         recentDocuments: recentDocuments.map(d => ({ ...d, is_confidential: Boolean(d.is_confidential) })),
-        recentWorkflows,
       });
     } catch (err: any) {
       sendError(res, 'USER_METRICS_ERROR', err.message, 500);

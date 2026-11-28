@@ -9,7 +9,9 @@ import { AppleSelect } from '../../components/ui/AppleSelect';
 import { AppleBadge } from '../../components/ui/AppleBadge';
 import { AppleModal } from '../../components/ui/AppleModal';
 import { DataTable, Column } from '../../components/ui/DataTable';
-import { History, Search, Eye, ShieldAlert, Code2, Globe } from 'lucide-react';
+import { LoadingSpinner, EmptyState } from '../../components/ui/LoadingSpinner';
+import { Code2, History, Search, Eye, ShieldAlert } from 'lucide-react';
+import { PageHeader } from '../../components/ui/PageHeader';
 
 export const AdminAuditPage: React.FC = () => {
   const [logs, setLogs] = useState<AuditLog[]>([]);
@@ -18,6 +20,7 @@ export const AdminAuditPage: React.FC = () => {
 
   const [search, setSearch] = useState('');
   const [actionFilter, setActionFilter] = useState('');
+
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -45,6 +48,7 @@ export const AdminAuditPage: React.FC = () => {
 
   useEffect(() => {
     loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, actionFilter]);
 
   const columns: Column<AuditLog>[] = [
@@ -52,7 +56,7 @@ export const AdminAuditPage: React.FC = () => {
       header: 'Timestamp',
       accessorKey: 'created_at',
       cell: (row) => (
-        <span className="font-mono text-xs text-neutral-600 dark:text-neutral-300">
+        <span className="text-[11px] text-[color:var(--label-tertiary)] font-mono whitespace-nowrap">
           {new Date(row.created_at).toLocaleString()}
         </span>
       ),
@@ -66,21 +70,19 @@ export const AdminAuditPage: React.FC = () => {
         if (row.action.includes('APPROVE')) variant = 'green';
         if (row.action.includes('LOGIN') || row.action.includes('AUTH')) variant = 'purple';
         return (
-          <AppleBadge variant={variant} size="sm" className="font-mono text-[11px]">
+          <AppleBadge variant={variant} size="sm" className="text-[11px] font-medium">
             {row.action}
           </AppleBadge>
         );
       },
     },
     {
-      header: 'Actor / User',
+      header: 'Actor / user',
       accessorKey: 'user_name',
       cell: (row) => (
-        <div>
-          <span className="font-semibold text-xs text-neutral-900 dark:text-white">
-            {row.user_name || 'System / Unauthenticated'}
-          </span>
-          <p className="text-[10px] text-neutral-400 font-mono">{row.user_email || '—'}</p>
+        <div className="min-w-0">
+          <span className="font-semibold text-[color:var(--label-primary)]">{row.user_name || 'System / unauthenticated'}</span>
+          <p className="text-[10px] text-[color:var(--label-tertiary)]">{row.user_email || '—'}</p>
         </div>
       ),
     },
@@ -88,16 +90,16 @@ export const AdminAuditPage: React.FC = () => {
       header: 'Resource',
       accessorKey: 'resource_type',
       cell: (row) => (
-        <span className="text-xs font-mono text-neutral-500">
+        <span className="text-[10px] text-[color:var(--label-tertiary)] font-mono">
           {row.resource_type ? `${row.resource_type} #${row.resource_id?.slice(0, 8)}` : 'System'}
         </span>
       ),
     },
     {
-      header: 'IP & Client',
+      header: 'IP & client',
       accessorKey: 'ip_address',
       cell: (row) => (
-        <span className="text-xs font-mono text-neutral-400">
+        <span className="text-[10px] text-[color:var(--label-tertiary)] font-mono">
           {row.ip_address || '127.0.0.1'}
         </span>
       ),
@@ -105,15 +107,17 @@ export const AdminAuditPage: React.FC = () => {
     {
       header: 'Inspect',
       cell: (row) => (
-        <div className="flex justify-end">
-          <button
+        <div className="flex items-center gap-2">
+          <AppleButton
+            variant="ghost"
+            size="sm"
+            icon={<Eye className="h-3.5 w-3.5" />}
             onClick={() => setSelectedLog(row)}
-            className="p-2 rounded-lg text-neutral-500 hover:text-apple-blue hover:bg-black/5 dark:hover:bg-white/10"
-            title="Inspect Metadata Payload"
+            title="Inspect metadata payload"
             aria-label="Inspect metadata payload"
           >
-            <Eye className="w-5 h-5" />
-          </button>
+            Inspect
+          </AppleButton>
         </div>
       ),
     },
@@ -121,52 +125,36 @@ export const AdminAuditPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-apple-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-white flex items-center gap-2.5">
-            <History className="w-6 h-6 text-apple-red" />
-            Immutable Security Audit Trail
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Complete cryptographic event timeline covering auth, document mutations, and workflow decisions.
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="Security"
+        title="Immutable security audit trail"
+        description="Complete cryptographic event timeline covering auth, document mutations, and system changes."
+      />
 
-        <AppleButton variant="glass" size="sm" onClick={loadData}>
-          Refresh Stream
-        </AppleButton>
+      <div className="mt-4 flex items-center gap-3">
+        <AppleInput
+          placeholder="Search by user email or ID..."
+          icon={<Search className="h-4 w-4" />}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && loadData()}
+        />
+        <AppleSelect
+          value={actionFilter}
+          onChange={(e) => setActionFilter(e.target.value)}
+          className="max-w-[200px]"
+        >
+          <option value="">All security actions</option>
+          <option value="AUTH_LOGIN">AUTH_LOGIN</option>
+          <option value="AUTH_LOGOUT">AUTH_LOGOUT</option>
+          <option value="DOCUMENT_UPLOAD">DOCUMENT_UPLOAD</option>
+          <option value="DOCUMENT_VERSION_UPLOAD">DOCUMENT_VERSION_UPLOAD</option>
+          <option value="WORKFLOW_STARTED">WORKFLOW_STARTED</option>
+          <option value="WORKFLOW_APPROVED">WORKFLOW_APPROVED</option>
+          <option value="WORKFLOW_REJECTED">WORKFLOW_REJECTED</option>
+          <option value="USER_CREATED">USER_CREATED</option>
+        </AppleSelect>
       </div>
-
-      <AppleCard className="p-4 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-          <div className="sm:col-span-8">
-            <AppleInput
-              placeholder="Search by user email or ID..."
-              icon={<Search className="w-5 h-5" />}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && loadData()}
-            />
-          </div>
-
-          <div className="sm:col-span-4">
-            <AppleSelect
-              value={actionFilter}
-              onChange={(e) => setActionFilter(e.target.value)}
-            >
-              <option value="">All Security Actions</option>
-              <option value="AUTH_LOGIN">AUTH_LOGIN</option>
-              <option value="AUTH_LOGOUT">AUTH_LOGOUT</option>
-              <option value="DOCUMENT_UPLOAD">DOCUMENT_UPLOAD</option>
-              <option value="DOCUMENT_VERSION_UPLOAD">DOCUMENT_VERSION_UPLOAD</option>
-              <option value="WORKFLOW_STARTED">WORKFLOW_STARTED</option>
-              <option value="WORKFLOW_APPROVED">WORKFLOW_APPROVED</option>
-              <option value="WORKFLOW_REJECTED">WORKFLOW_REJECTED</option>
-              <option value="USER_CREATED">USER_CREATED</option>
-            </AppleSelect>
-          </div>
-        </div>
-      </AppleCard>
 
       <DataTable
         columns={columns}
@@ -184,8 +172,8 @@ export const AdminAuditPage: React.FC = () => {
         <AppleModal
           isOpen={true}
           onClose={() => setSelectedLog(null)}
-          title={`Audit Event: ${selectedLog.action}`}
-          subtitle={`Event ID: ${selectedLog.log_id} · Recorded at ${new Date(selectedLog.created_at).toLocaleString()}`}
+          title={`Audit event: ${selectedLog.action}`}
+          subtitle={`Event ID: ${selectedLog.log_id} · Recorded ${new Date(selectedLog.created_at).toLocaleString()}`}
           maxWidth="3xl"
           actions={
             <AppleButton variant="secondary" onClick={() => setSelectedLog(null)}>
@@ -194,26 +182,28 @@ export const AdminAuditPage: React.FC = () => {
           }
         >
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-black/[0.02] dark:bg-white/[0.03] space-y-1">
-                <span className="text-neutral-400 text-[10px] uppercase font-bold">Actor Account</span>
-                <p className="font-semibold text-neutral-900 dark:text-white">{selectedLog.user_name || 'System'}</p>
-                <p className="text-neutral-500 font-mono">{selectedLog.user_email || 'daemon'}</p>
-              </div>
-
-              <div className="p-3 rounded-xl bg-black/[0.02] dark:bg-white/[0.03] space-y-1">
-                <span className="text-neutral-400 text-[10px] uppercase font-bold">Client IP & Agent</span>
-                <p className="font-mono text-neutral-800 dark:text-neutral-200">{selectedLog.ip_address || '127.0.0.1'}</p>
-                <p className="text-neutral-500 truncate text-[10px]">{selectedLog.user_agent || 'Unknown Browser'}</p>
+            <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[color:var(--separator)] bg-[color:var(--fill)] p-3">
+              <span className="text-[10px] text-[color:var(--label-tertiary)] uppercase font-bold">Actor account</span>
+              <div className="min-w-0">
+                <span className="font-semibold text-[color:var(--label-primary)]">{selectedLog.user_name || 'System'}</span>
+                <p className="text-[10px] text-[color:var(--label-tertiary)]">{selectedLog.user_email || 'daemon'}</p>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
-                <Code2 className="w-4 h-4 text-apple-blue" />
-                Raw Event Payload (JSON)
+            <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[color:var(--separator)] bg-[color:var(--fill)] p-3">
+              <span className="text-[10px] text-[color:var(--label-tertiary)] uppercase font-bold">Client IP & agent</span>
+              <div className="min-w-0">
+                <span className="font-mono text-[10px] text-[color:var(--label-secondary)]">{selectedLog.ip_address || '127.0.0.1'}</span>
+                <p className="truncate text-[10px] text-[color:var(--label-tertiary)]">{selectedLog.user_agent || 'Unknown browser'}</p>
+              </div>
+            </div>
+
+            <div className="mt-3 space-y-2">
+              <h4 className="text-[11px] font-semibold text-[color:var(--label-secondary)] uppercase tracking-wider">
+                <Code2 className="h-3.5 w-3.5 text-apple-blue" />
+                Raw event payload (JSON)
               </h4>
-              <div className="p-4 rounded-2xl bg-black/[0.04] dark:bg-black/50 border border-black/5 dark:border-white/5 font-mono text-xs text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap max-h-60 overflow-y-auto leading-relaxed">
+              <div className="rounded-xl border border-[color:var(--separator)] bg-[color:var(--fill)] p-3 font-mono text-[11px] text-[color:var(--label-primary)] whitespace-pre-wrap max-h-80 overflow-y-auto leading-relaxed">
                 {(() => {
                   if (!selectedLog.details) return 'No extra metadata recorded.';
                   if (typeof selectedLog.details !== 'string') {
@@ -222,7 +212,6 @@ export const AdminAuditPage: React.FC = () => {
                   try {
                     return JSON.stringify(JSON.parse(selectedLog.details), null, 2);
                   } catch {
-                    // Malformed payload — show raw text instead of crashing.
                     return selectedLog.details;
                   }
                 })()}

@@ -9,7 +9,11 @@
     "build:frontend": "cd frontend && npm run build",
     "build": "npm run build:backend && npm run build:frontend",
     "test:backend": "cd backend && npm test",
-    "seed": "cd backend && npm run seed"
+    "test:automation": "cd backend && npm test -- --testPathPattern=automation",
+    "seed": "cd backend && npm run seed",
+    "worker:dev": "cd backend && npm run worker:dev",
+    "worker:once": "cd backend && npm run worker:once",
+    "worker:start": "cd backend && npm run worker"
   },
   "keywords": [
     "university",

@@ -16,7 +16,7 @@
  * 3. Integrates Morgan HTTP access logging (suppressed during automated tests).
  * 4. Parses JSON and URL-encoded request bodies with size limits (up to 50MB).
  * 5. Mounts the primary `/api/v1` router handling authentication, documents,
- *    workflows, OCR, notifications, AI assistants, and administration.
+ *    OCR, notifications, AI assistants, and administration.
  * 6. Exposes static file storage under `/uploads` for public avatar photos.
  * 7. Defines custom 404 handler for unknown routes and centralized error
  *    sanitization middleware preventing database/stack trace leakage.
@@ -27,10 +27,13 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import path from 'path';
+import cookieParser from 'cookie-parser';
 import { config } from './config';
 import apiV1Router from './routes';
 import { errorHandler } from './middleware/error.middleware';
 import { sendError } from './utils/response';
+import { enforceCookieOrigin } from './middleware/csrf.middleware';
 
 /**
  * Creates and configures the Express application instance.
@@ -70,14 +73,25 @@ export function createApp(): express.Application {
   }
 
   // 4. Body parsers (supports JSON and urlencoded multipart form fields)
+  app.use(cookieParser());
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+  app.use(enforceCookieOrigin);
 
   // 5. Mount API v1 Routes
   app.use('/api/v1', apiV1Router);
 
-  // 6. Serve static uploads (user avatar images & assets)
-  app.use('/uploads', express.static(config.uploadDir));
+  // Stable unversioned compatibility prefix documented for university clients.
+  // The React application uses /api/v1; external integrations may use /api.
+  app.use('/api', apiV1Router);
+
+  // 6. Only profile avatars are public. Student documents and generated PDFs
+  // are always streamed through authenticated, ownership-checked endpoints.
+  app.use('/uploads/avatars', express.static(path.join(config.uploadDir, 'avatars'), {
+    fallthrough: false,
+    dotfiles: 'deny',
+    index: false,
+  }));
 
   // 7. Gateway root endpoint
   app.get('/', (req, res) => {

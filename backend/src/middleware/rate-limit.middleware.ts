@@ -53,8 +53,10 @@ function rateLimitHandler(
 
 // ══════════════════════════════════════════════════════════════════════════════
 // 1. AUTH IP LIMITER
-//    Applied to all auth routes (login, register, refresh, forgot, reset).
-//    Sliding window counted by IP address.
+//    Applied to login, register, forgot-password and reset-password.
+//    Sliding window counted by IP address, but only FAILED requests consume
+//    the budget. Successful logins must never lock a legitimate user (or an
+//    entire campus NAT) out of the portal.
 // ══════════════════════════════════════════════════════════════════════════════
 
 export const authIpLimiter: RateLimitRequestHandler = rateLimit({
@@ -62,12 +64,15 @@ export const authIpLimiter: RateLimitRequestHandler = rateLimit({
   max: RL.AUTH.IP_MAX,
   standardHeaders: true,
   legacyHeaders: false,
+  // Decrement the counter when the response is a success (<400). The limiter
+  // then only accumulates failed credential attempts — its actual purpose.
+  skipSuccessfulRequests: true,
   handler: (req, res) => {
     const retrySeconds = Math.ceil(RL.AUTH.IP_WINDOW_MS / 1000);
     logger.debug(`[RATE] AUTH_IP blocked | IP=${req.ip}`);
     rateLimitHandler(
       'AUTH_IP_RATE_LIMIT',
-      `Too many authentication requests from this IP. ` +
+      `Too many failed authentication attempts from this IP. ` +
         `Allowed ${RL.AUTH.IP_MAX} per ${RL.AUTH.IP_WINDOW_MS / 60000} minutes. ` +
         `Please wait before retrying.`,
       req, res, retrySeconds,

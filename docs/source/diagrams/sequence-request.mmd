@@ -1,0 +1,45 @@
+sequenceDiagram
+  autonumber
+  actor Student
+  participant UI as React SPA
+  participant API as Express API
+  participant DB as SQLite
+  participant Worker as Automation Worker
+  participant Dept as Department Admin
+  participant Fac as Faculty
+  participant Cert as Certificate Service
+
+  Student->>UI: Complete request form and attach document
+  UI->>API: POST /api/v1/student/requests
+  API->>API: Verify cookie session, role and Zod schema
+  API->>DB: Insert request, workflow and approval steps
+  API->>DB: Enqueue DOCUMENT_INTAKE job
+  API-->>UI: 201 Created with request number
+  UI-->>Student: Show tracking status SUBMITTED
+
+  Worker->>DB: Claim intake job and read document
+  Worker->>Worker: OCR extraction and SHA-256 hash
+  Worker->>DB: Compare name and enrolment, update document
+  alt Fields match
+    Worker->>DB: Set status PENDING_DEPT_REVIEW
+    Worker->>DB: Notify student and department admin
+    Dept->>API: POST /department/requests/:id/verify
+    API->>DB: Record department approval
+    API->>DB: Assign faculty reviewer
+    API-->>Dept: 200 Verified
+    Fac->>API: POST /faculty/requests/:id/approve
+    API->>DB: Record faculty approval
+    API->>DB: Enqueue CERTIFICATE_GENERATION
+    API-->>Fac: 200 Approved
+    Worker->>Cert: Render official PDF and QR code
+    Cert-->>Worker: PDF and verification code
+    Worker->>DB: Persist certificate, set status READY
+    Worker->>DB: Notify applicant
+    Student->>API: GET /certificates/:id/download
+    API-->>Student: Signed PDF certificate
+  else Fields mismatch
+    Worker->>DB: Set status NEEDS_CORRECTION
+    Worker->>DB: Notify student with validation detail
+    Student->>API: POST /requests/:id/resubmit
+    API->>DB: Reset steps and enqueue new intake job
+  end

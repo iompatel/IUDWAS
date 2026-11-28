@@ -4,12 +4,12 @@
  * ============================================================================
  * 
  * ROLE & PURPOSE:
- * Central React Context managing authenticated user sessions, JWT token storage,
+ * Central React Context managing authenticated HttpOnly-cookie sessions,
  * role boolean flags (isAdmin, isDeptAdmin, isFaculty, isStudent), login/registration
  * state transitions, and live profile updates.
  * 
  * WHAT THIS MODULE DOES:
- * 1. Persists user profile and JWT tokens in browser `localStorage`.
+ * 1. Persists only non-sensitive profile metadata in browser `localStorage`.
  * 2. On app load, validates existing session via `api.auth.me()` and hydrates state.
  * 3. Exposes helper methods:
  *    - `login()`: Authenticates credentials and stores tokens.
@@ -24,7 +24,10 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, UserRole } from '../types';
-import { api } from '../services/api';
+import { api, SESSION_EXPIRED_EVENT } from '../services/api';
+
+/** Pages that never require a session probe when no user is cached. */
+const PUBLIC_AUTH_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
 
 interface AuthContextType {
   user: User | null;
@@ -57,17 +60,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return null;
     }
   });
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('iudwas_token'));
+  const [token, setToken] = useState<string | null>(() => user ? 'cookie-session' : null);
   const [loading, setLoading] = useState<boolean>(true);
 
   const refreshProfile = async () => {
-    if (!localStorage.getItem('iudwas_token')) {
-      setLoading(false);
-      return;
-    }
     try {
       const res = await api.auth.me();
       setUser(res.data.user);
+      setToken('cookie-session');
       localStorage.setItem('iudwas_user', JSON.stringify(res.data.user));
     } catch (err: any) {
       const isAuthFailure =
@@ -78,8 +78,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // point — mirror it locally so UI state matches storage.
         setUser(null);
         setToken(null);
-        localStorage.removeItem('iudwas_token');
-        localStorage.removeItem('iudwas_refresh_token');
         localStorage.removeItem('iudwas_user');
       }
       // Non-auth failures (network/server down) intentionally keep the cached
@@ -90,38 +88,53 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    // On public auth pages with no cached user there is no session to verify.
+    // Probing anyway guarantees a 401 → refresh attempt and wastes the
+    // refresh rate-limit budget every time the login page is opened.
+    const hasCachedUser = Boolean(localStorage.getItem('iudwas_user'));
+    if (!hasCachedUser && PUBLIC_AUTH_PATHS.includes(window.location.pathname)) {
+      setLoading(false);
+      return;
+    }
     refreshProfile();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The API client broadcasts this when the server confirms the session is
+  // dead. Clear local state so ProtectedRoute performs a client-side redirect
+  // to /login — no hard page reload, no loop.
+  useEffect(() => {
+    const handleExpired = () => {
+      setUser(null);
+      setToken(null);
+      setLoading(false);
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
   }, []);
 
   const login = async (credentials: { email: string; password: string }) => {
     const res = await api.auth.login(credentials);
-    const { user: authUser, accessToken, refreshToken } = res.data;
-    localStorage.setItem('iudwas_token', accessToken);
-    localStorage.setItem('iudwas_refresh_token', refreshToken);
+    const { user: authUser } = res.data;
     localStorage.setItem('iudwas_user', JSON.stringify(authUser));
-    setToken(accessToken);
+    setToken('cookie-session');
     setUser(authUser);
   };
 
   const register = async (data: any) => {
     const res = await api.auth.register(data);
-    const { user: authUser, accessToken, refreshToken } = res.data;
-    localStorage.setItem('iudwas_token', accessToken);
-    localStorage.setItem('iudwas_refresh_token', refreshToken);
+    const { user: authUser } = res.data;
     localStorage.setItem('iudwas_user', JSON.stringify(authUser));
-    setToken(accessToken);
+    setToken('cookie-session');
     setUser(authUser);
   };
 
   const logout = async () => {
-    const rToken = localStorage.getItem('iudwas_refresh_token');
     try {
-      await api.auth.logout(rToken || undefined);
+      await api.auth.logout();
     } catch {
       // Ignore logout api error
     } finally {
-      localStorage.removeItem('iudwas_token');
-      localStorage.removeItem('iudwas_refresh_token');
       localStorage.removeItem('iudwas_user');
       setToken(null);
       setUser(null);

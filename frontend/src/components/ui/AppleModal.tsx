@@ -132,7 +132,7 @@ const AppleModal: React.FC<AppleModalProps> = ({
 
   // Responsive width ladder: each tier starts smaller on phones/laptops and
   // grows to use the available window width on large screens, so dialogs with
-  // dense content (workflow timelines, version history, forms) never look
+  // dense content (document details, version history, forms) never look
   // postage-stamped on a desktop monitor.
   const maxWidthClasses = {
     sm: 'w-full sm:max-w-sm',
@@ -152,33 +152,32 @@ const AppleModal: React.FC<AppleModalProps> = ({
     >
       {/* Dimming & Frosted Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40 dark:bg-black/70 backdrop-blur-md transition-opacity animate-apple-fade-in"
+        className="fixed inset-0 bg-black/35 dark:bg-black/65 backdrop-blur-xl transition-opacity animate-apple-fade-in"
         aria-hidden="true"
         onClick={onClose}
       />
 
-      {/* iOS Modal / Sheet Surface — rendered through a portal to <body> so it
-          can never be trapped inside a parent's transform/stacking context
-          ("window inside page") no matter where the page renders the JSX. */}
+      {/* Floating sheet. Rendered through a portal so it is never trapped in a
+          parent transform/stacking context. */}
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`relative w-full ${maxWidthClasses} glass-panel dark:bg-[#1C1C1E]/95 rounded-3xl sm:rounded-4xl shadow-apple-modal border border-white/60 dark:border-white/10 overflow-hidden flex flex-col animate-apple-modal max-h-[90vh] my-auto outline-none`}
+        className={`relative w-full ${maxWidthClasses} material-panel rounded-[26px] overflow-hidden flex flex-col animate-apple-modal max-h-[90vh] my-auto outline-none`}
       >
-        {/* iOS Sheet Drag Handle (Visual indicator) */}
-        <div className="w-12 h-1.5 rounded-full bg-black/15 dark:bg-white/20 mx-auto mt-2.5 sm:hidden" />
+        {/* iOS sheet grabber */}
+        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[color:var(--label-quaternary)] opacity-60 sm:hidden" />
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-black/5 dark:border-white/10">
+        <div className="flex items-center justify-between border-b border-[color:var(--separator)] px-6 pb-4 pt-5">
           <div className="min-w-0 pr-3">
-            <h3 id={titleId} className="text-lg sm:text-xl font-bold tracking-tight text-neutral-900 dark:text-white truncate">
+            <h3 id={titleId} className="truncate text-title3 text-[color:var(--label-primary)]">
               {title}
             </h3>
             {subtitle && (
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 leading-relaxed truncate">
+              <p className="mt-1 truncate text-[12px] leading-relaxed text-[color:var(--label-secondary)]">
                 {subtitle}
               </p>
             )}
@@ -186,18 +185,18 @@ const AppleModal: React.FC<AppleModalProps> = ({
           <button
             onClick={onClose}
             aria-label="Close dialog"
-            className="w-8 h-8 rounded-full bg-[#767680]/15 hover:bg-[#767680]/25 flex items-center justify-center text-neutral-600 dark:text-neutral-300 transition-colors apple-press flex-shrink-0"
+            className="apple-press flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[color:var(--fill)] text-[color:var(--label-secondary)] transition-colors hover:bg-[color:var(--fill-strong)] hover:text-[color:var(--label-primary)]"
           >
-            <X className="w-5 h-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto space-y-4">{children}</div>
+        <div className="space-y-4 overflow-y-auto p-6">{children}</div>
 
-        {/* Footer Actions */}
+        {/* Footer actions */}
         {actions && (
-          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-black/5 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02]">
+          <div className="flex items-center justify-end gap-2 border-t border-[color:var(--separator)] bg-[color:var(--fill)] px-6 py-4">
             {actions}
           </div>
         )}

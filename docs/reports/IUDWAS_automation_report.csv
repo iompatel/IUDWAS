@@ -1,0 +1,7 @@
+﻿"Bot type","Bot name","Total jobs","Completed","Failed","Avg. runtime (ms)"
+"ARCHIVE","Archive Bot","0","0","0",""
+"CERTIFICATE_GENERATION","Certificate Generation Bot","1","1","0","96"
+"DOCUMENT_INTAKE","Document Intake Bot","16","16","0","4"
+"DOCUMENT_VERIFICATION","Document Verification Bot","4","4","0","2"
+"LEGACY_SYNC","Legacy Sync Bot","0","0","0",""
+"NOTIFICATION","Notification Bot","23","23","0","0"

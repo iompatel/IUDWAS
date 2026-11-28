@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph CLIENT["Client tier"]
+    direction TB
+    UI["React 18 SPA<br/>TypeScript + Vite"]
+    PUB["Public verification page<br/>QR / verification code"]
+  end
+  subgraph SERVER["Application tier — Node.js"]
+    direction TB
+    API["Express REST API<br/>Zod validation + Helmet"]
+    AUTH["Authentication and RBAC<br/>httpOnly JWT cookies"]
+    WORKER["Automation worker<br/>durable job queue"]
+    OCR["OCR and field comparison<br/>pdf-parse + Tesseract.js"]
+    CERT["Certificate renderer<br/>PDFKit + QR code"]
+  end
+  subgraph DATA["Data tier"]
+    direction TB
+    DB[("SQLite<br/>27 tables · WAL")]
+    FS[("File vault<br/>uploads and generated PDFs")]
+  end
+  UI -->|"HTTPS · JSON"| API
+  PUB -->|"verification code"| API
+  API --> AUTH
+  API --> DB
+  API --> FS
+  API -->|"enqueue jobs"| WORKER
+  WORKER --> OCR
+  WORKER --> CERT
+  OCR --> DB
+  OCR --> FS
+  CERT --> FS
+  CERT --> DB
+  WORKER -->|"notifications and audit"| DB

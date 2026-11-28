@@ -46,7 +46,6 @@ export const FilePreviewModal: React.FC<FilePreviewModalProps> = ({
 
   const loadFile = useCallback(async () => {
     if (!isOpen || !documentId) return;
-    const token = localStorage.getItem('iudwas_token');
     activeControllerRef.current?.abort();
     const controller = new AbortController();
     activeControllerRef.current = controller;
@@ -55,7 +54,7 @@ export const FilePreviewModal: React.FC<FilePreviewModalProps> = ({
 
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/download`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        credentials: 'include',
         signal: controller.signal,
       });
 
@@ -112,10 +111,9 @@ export const FilePreviewModal: React.FC<FilePreviewModalProps> = ({
   }, []);
 
   const handleDownload = useCallback(async () => {
-    const token = localStorage.getItem('iudwas_token');
     try {
       const res = await fetch(`/api/v1/documents/${documentId}/download`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        credentials: 'include',
       });
       if (!res.ok) throw new Error('Download failed');
       const blob = await res.blob();

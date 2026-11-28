@@ -39,14 +39,10 @@ declare global {
 export function authenticate(req: Request, res: Response, next: NextFunction): void {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      sendError(res, 'AUTH_HEADER_MISSING', 'Authorization header with Bearer token is required', 401);
-      return;
-    }
-
-    const token = authHeader.split(' ')[1];
+    const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+    const token = bearerToken || req.cookies?.iudwas_access;
     if (!token) {
-      sendError(res, 'TOKEN_MISSING', 'Bearer token is missing', 401);
+      sendError(res, 'TOKEN_MISSING', 'A valid authenticated session is required', 401);
       return;
     }
 

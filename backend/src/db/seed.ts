@@ -5,8 +5,8 @@
  * 
  * ROLE & PURPOSE:
  * Populates the SQLite database with institutional demo entities, role accounts,
- * academic departments, document categories, multi-stage approval workflows,
- * document records with version histories, OCR text, and audit logs.
+ * academic departments, document categories, document records with version
+ * histories, OCR text, and audit logs.
  * 
  * WHAT THIS MODULE DOES:
  * 1. Runs within a single atomic SQLite transaction (`db.transaction`).
@@ -19,9 +19,7 @@
  *    - Student: `student.alex@iudwas.edu`, `student.sarah@iudwas.edu`
  * 5. Seeds document categories (Course Exemption, Research Grant, Grade Appeal, Syllabus)
  *    and searchable metadata tags.
- * 6. Seeds multi-step workflow templates (e.g. Course Exemption Approval with
- *    Faculty Review -> Dept Chair Approval -> Registrar Final Seal).
- * 7. Creates initial sample documents, mock PDF binaries, versions, and audit trails.
+ * 6. Creates initial sample documents, sample PDF binaries, versions, and audit trails.
  * ============================================================================
  */
 
@@ -47,17 +45,29 @@ export function seedDatabase(): void {
   const runSeed = db.transaction(() => {
     // Clear existing data in reverse FK order
     db.exec(`
+      DELETE FROM bot_runs;
+      DELETE FROM automation_jobs;
+      DELETE FROM generated_documents;
+      DELETE FROM approval_history;
+      DELETE FROM approval_steps;
+      DELETE FROM workflow_instances;
+      DELETE FROM request_documents;
+      DELETE FROM document_requests;
+      DELETE FROM leave_requests;
+      DELETE FROM document_templates;
+      DELETE FROM automation_bots;
       DELETE FROM audit_logs;
       DELETE FROM notifications;
-      DELETE FROM workflow_step_logs;
-      DELETE FROM workflow_instances;
-      DELETE FROM workflow_steps;
-      DELETE FROM workflows;
       DELETE FROM document_tags;
+      DELETE FROM document_shares;
       DELETE FROM document_versions;
       DELETE FROM documents;
       DELETE FROM tags;
       DELETE FROM doc_categories;
+      DELETE FROM students;
+      DELETE FROM faculty;
+      DELETE FROM courses;
+      DELETE FROM document_types;
       DELETE FROM refresh_tokens;
       DELETE FROM users;
       DELETE FROM departments;
@@ -81,7 +91,10 @@ export function seedDatabase(): void {
     insertDept.run(deptREG, 'Office of the University Registrar', 'REG');
 
     // 2. Insert Users
-    const defaultSeedPassword = process.env.SEED_DEFAULT_PASSWORD || 'Password@123';
+    const defaultSeedPassword = process.env.SEED_DEFAULT_PASSWORD;
+    if (!defaultSeedPassword) {
+      throw new Error('SEED_DEFAULT_PASSWORD must be provided through the environment before seeding demo accounts.');
+    }
     const passwordHash = bcrypt.hashSync(defaultSeedPassword, 10);
 
     const userAdmin = uuidv4();
@@ -109,7 +122,56 @@ export function seedDatabase(): void {
     db.prepare(`UPDATE departments SET head_user_id = ? WHERE department_id = ?`).run(userDeptAdminCS, deptCS);
     db.prepare(`UPDATE departments SET head_user_id = ? WHERE department_id = ?`).run(userDeptAdminEE, deptEE);
 
-    // 3. Categories
+    // 3. Courses and role-specific academic profiles
+    const courseCSE = uuidv4();
+    const courseECE = uuidv4();
+    const courseMBA = uuidv4();
+    const insertCourse = db.prepare(`
+      INSERT INTO courses (course_id, name, code, department_id, duration_years)
+      VALUES (?, ?, ?, ?, ?)
+    `);
+    insertCourse.run(courseCSE, 'Bachelor of Technology in Computer Science', 'BTECH-CSE', deptCS, 4);
+    insertCourse.run(courseECE, 'Bachelor of Technology in Electronics', 'BTECH-ECE', deptEE, 4);
+    insertCourse.run(courseMBA, 'Master of Business Administration', 'MBA', deptBUS, 2);
+
+    const insertStudent = db.prepare(`
+      INSERT INTO students (student_id, user_id, enrollment_number, department_id, course_id, semester, academic_year)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `);
+    insertStudent.run(uuidv4(), userStudentAlex, 'STU-2026-0042', deptCS, courseCSE, 5, '2026-27');
+    insertStudent.run(uuidv4(), userStudentMaria, 'STU-2026-0089', deptCS, courseCSE, 3, '2026-27');
+
+    const insertFaculty = db.prepare(`
+      INSERT INTO faculty (faculty_id, user_id, employee_id, department_id, designation)
+      VALUES (?, ?, ?, ?, ?)
+    `);
+    insertFaculty.run(uuidv4(), userFacultySmith, 'EMP-0105', deptCS, 'Associate Professor');
+    insertFaculty.run(uuidv4(), userFacultyChen, 'EMP-0108', deptEE, 'Assistant Professor');
+
+    // 4. Requestable document types and certificate templates
+    const typeBonafide = uuidv4();
+    const typeTranscript = uuidv4();
+    const typeCharacter = uuidv4();
+    const typeEnrollment = uuidv4();
+    const typeIdentity = uuidv4();
+    const typeOther = uuidv4();
+    const insertType = db.prepare(`
+      INSERT INTO document_types (type_id, name, code, description, requires_approval, requires_document, sla_days)
+      VALUES (?, ?, ?, ?, 1, 1, ?)
+    `);
+    insertType.run(typeBonafide, 'Bonafide Certificate', 'BONAFIDE', 'Official proof of current university enrollment.', 3);
+    insertType.run(typeTranscript, 'Academic Transcript', 'TRANSCRIPT', 'Certified academic grade record.', 7);
+    insertType.run(typeCharacter, 'Character Certificate', 'CHARACTER', 'Official conduct and character certificate.', 5);
+    insertType.run(typeEnrollment, 'Enrollment Proof', 'ENROLLMENT_PROOF', 'Supporting enrollment or admission proof.', 3);
+    insertType.run(typeIdentity, 'Student Identity', 'IDENTITY', 'Student identity documentation.', 3);
+    insertType.run(typeOther, 'Other University Document', 'OTHER', 'Other approved document service.', 5);
+
+    db.prepare(`
+      INSERT INTO document_templates (template_id, name, code, document_type_id, body_template)
+      VALUES (?, 'Standard Bonafide Certificate', 'BONAFIDE_STANDARD', ?, ?)
+    `).run(uuidv4(), typeBonafide, 'This is to certify that {{student_name}} is a bona fide student of {{university_name}}.');
+
+    // 5. Categories
     const catTranscript = uuidv4();
     const catThesis = uuidv4();
     const catLeave = uuidv4();
@@ -149,46 +211,7 @@ export function seedDatabase(): void {
     insertTag.run(tagVerified, 'Verified', '#30B0C7');
     insertTag.run(tagReview, 'Review Needed', '#FF9500');
 
-    // 5. Workflows and Workflow Steps
-    const wfExemption = uuidv4();
-    const wfGrant = uuidv4();
-    const wfLeave = uuidv4();
-
-    const insertWf = db.prepare(`
-      INSERT INTO workflows (workflow_id, name, description, department_id, created_by, is_active, max_days_sla, auto_escalate, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, 1, ?, 1, datetime('now'), datetime('now'))
-    `);
-
-    insertWf.run(wfExemption, 'Course Exemption Approval Workflow', 'Multi-step review for student course transfer credit and prerequisite waiver requests.', deptCS, userDeptAdminCS, 7);
-    insertWf.run(wfGrant, 'Faculty Research Grant Proposal Review', 'High-priority institutional workflow to evaluate and authorize internal research allocations.', deptCS, userDeptAdminCS, 14);
-    insertWf.run(wfLeave, 'Student Medical / Emergency Leave Authorization', 'Accelerated approval process for student medical, academic, and emergency leaves of absence.', deptCS, userDeptAdminCS, 3);
-
-    const insertStep = db.prepare(`
-      INSERT INTO workflow_steps (step_id, workflow_id, step_order, step_name, approver_role, approver_user_id, is_parallel, sla_hours, on_approve_action, on_reject_action)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    // Steps for Exemption:
-    const stepExemption1 = uuidv4();
-    const stepExemption2 = uuidv4();
-    const stepExemption3 = uuidv4();
-    insertStep.run(stepExemption1, wfExemption, 1, 'Faculty Academic Advisor Review', 'FACULTY', userFacultySmith, 0, 48, 'NEXT_STEP', 'REJECT_WORKFLOW');
-    insertStep.run(stepExemption2, wfExemption, 2, 'Department Chair Authorization', 'DEPT_ADMIN', userDeptAdminCS, 0, 48, 'NEXT_STEP', 'REJECT_WORKFLOW');
-    insertStep.run(stepExemption3, wfExemption, 3, 'University Registrar Final Record', 'SUPER_ADMIN', userAdmin, 0, 24, 'FINALIZE_APPROVE', 'REJECT_WORKFLOW');
-
-    // Steps for Grant:
-    const stepGrant1 = uuidv4();
-    const stepGrant2 = uuidv4();
-    insertStep.run(stepGrant1, wfGrant, 1, 'Department Chair Financial Review', 'DEPT_ADMIN', userDeptAdminCS, 0, 72, 'NEXT_STEP', 'REJECT_WORKFLOW');
-    insertStep.run(stepGrant2, wfGrant, 2, 'Dean & Super Admin Academic Allocation', 'SUPER_ADMIN', userAdmin, 0, 96, 'FINALIZE_APPROVE', 'REJECT_WORKFLOW');
-
-    // Steps for Leave:
-    const stepLeave1 = uuidv4();
-    const stepLeave2 = uuidv4();
-    insertStep.run(stepLeave1, wfLeave, 1, 'Faculty Advisor Concurrence', 'FACULTY', userFacultySmith, 0, 24, 'NEXT_STEP', 'REJECT_WORKFLOW');
-    insertStep.run(stepLeave2, wfLeave, 2, 'Department Office Endorsement', 'DEPT_ADMIN', userDeptAdminCS, 0, 24, 'FINALIZE_APPROVE', 'REJECT_WORKFLOW');
-
-    // 6. Sample Documents
+    // 5. Sample Documents
     const doc1 = uuidv4();
     const doc2 = uuidv4();
     const doc3 = uuidv4();
@@ -199,7 +222,7 @@ export function seedDatabase(): void {
     const sampleFilePath3 = path.join(config.uploadDir, `doc-${doc3}.pdf`);
 
     fs.writeFileSync(sampleFilePath1, '%PDF-1.4 Mock University Document - Course Exemption Syllabus and Transcripts');
-    fs.writeFileSync(sampleFilePath2, '%PDF-1.4 Mock University Document - Neural Network Quantum Computing Grant');
+    fs.writeFileSync(sampleFilePath2, '%PDF-1.4 Sample University Document - Neural Network Quantum Computing Grant');
     fs.writeFileSync(sampleFilePath3, '%PDF-1.4 Mock University Document - Official Academic Record 2026');
 
     const insertDoc = db.prepare(`
@@ -279,31 +302,7 @@ export function seedDatabase(): void {
     insertDocTag.run(doc3, tagVerified);
     insertDocTag.run(doc3, tagAccredited);
 
-    // 7. Workflow Instances
-    const inst1 = uuidv4();
-    const inst2 = uuidv4();
-
-    const insertInst = db.prepare(`
-      INSERT INTO workflow_instances (
-        instance_id, workflow_id, document_id, submitted_by, current_step_id, status, comments, submitted_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
-    `);
-
-    // Instance 1: Alex's exemption request currently awaiting Dr. Smith (Faculty)
-    insertInst.run(inst1, wfExemption, doc1, userStudentAlex, stepExemption1, 'pending', 'Submitted prior course syllabus and transfer evaluation report.');
-
-    // Instance 2: Dr. Smith's grant proposal currently awaiting Prof. Turing (Dept Admin)
-    insertInst.run(inst2, wfGrant, doc2, userFacultySmith, stepGrant1, 'in_progress', 'Submitted research proposal with itemized budget breakdown.');
-
-    // Step logs
-    const insertLog = db.prepare(`
-      INSERT INTO workflow_step_logs (log_id, instance_id, step_id, actor_id, action, comments, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
-    `);
-    insertLog.run(uuidv4(), inst1, stepExemption1, userStudentAlex, 'SUBMIT', 'Submitted course exemption request for CS402.', );
-    insertLog.run(uuidv4(), inst2, stepGrant1, userFacultySmith, 'SUBMIT', 'Submitted research grant proposal application for departmental review.');
-
-    // 8. Notifications
+    // 6. Notifications
     const insertNotif = db.prepare(`
       INSERT INTO notifications (notification_id, user_id, type, title, message, is_read, related_resource_type, related_resource_id, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
@@ -311,38 +310,27 @@ export function seedDatabase(): void {
 
     insertNotif.run(
       uuidv4(),
-      userFacultySmith,
-      'in_app',
-      'Action Required: Course Exemption Approval',
-      'Student Alex Rivera has submitted a Course Exemption Request for CS402 requiring your review.',
-      0,
-      'workflow_instance',
-      inst1
-    );
-
-    insertNotif.run(
-      uuidv4(),
-      userDeptAdminCS,
-      'in_app',
-      'Action Required: Research Grant Proposal Review',
-      'Dr. John Smith has submitted a Grant Proposal for departmental evaluation.',
-      0,
-      'workflow_instance',
-      inst2
-    );
-
-    insertNotif.run(
-      uuidv4(),
       userStudentAlex,
       'in_app',
-      'Request Successfully Submitted',
-      'Your Course Exemption Request (CS402) has been queued for faculty advisor review.',
+      'Welcome to IUDWAS',
+      'Your university document portal is ready. Upload your first document to get started.',
       0,
-      'workflow_instance',
-      inst1
+      'system',
+      null
     );
 
-    // 9. Initial Audit Logs
+    insertNotif.run(
+      uuidv4(),
+      userFacultySmith,
+      'in_app',
+      'New Document Uploaded',
+      'A new research grant proposal has been uploaded to the system.',
+      0,
+      'document',
+      doc2
+    );
+
+    // 7. Initial Audit Logs
     const insertAudit = db.prepare(`
       INSERT INTO audit_logs (log_id, user_id, action, resource_type, resource_id, ip_address, user_agent, metadata, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
@@ -350,23 +338,21 @@ export function seedDatabase(): void {
 
     insertAudit.run(uuidv4(), userAdmin, 'SYSTEM_SEED', 'SYSTEM', null, '127.0.0.1', 'IUDWAS Seed Runner 1.0', JSON.stringify({ note: 'Initial system bootstrap and security verification' }));
     insertAudit.run(uuidv4(), userStudentAlex, 'DOCUMENT_UPLOAD', 'DOCUMENT', doc1, '127.0.0.1', 'Mozilla/5.0 Apple-WebKit', JSON.stringify({ file_name: 'CS402_Exemption_Alex_Rivera.pdf', size: 425890 }));
-    insertAudit.run(uuidv4(), userStudentAlex, 'WORKFLOW_SUBMIT', 'WORKFLOW_INSTANCE', inst1, '127.0.0.1', 'Mozilla/5.0 Apple-WebKit', JSON.stringify({ workflow: 'Course Exemption', target_step: 'Faculty Review' }));
 
-    // 10. System Settings
+    // 8. System Settings
     const insertSetting = db.prepare(`
       INSERT INTO system_settings (key, value, description, updated_at)
       VALUES (?, ?, ?, datetime('now'))
     `);
 
     insertSetting.run('system_name', 'IUDWAS University Portal', 'Platform Title');
-    insertSetting.run('sla_warning_hours', '24', 'Hours before SLA deadline to trigger escalation warning');
     insertSetting.run('max_upload_size_mb', '50', 'Maximum document upload size in megabytes');
     insertSetting.run('ocr_engine_enabled', 'true', 'Enable automatic optical character recognition on document upload');
     insertSetting.run('maintenance_mode', 'false', 'Disable non-admin access for maintenance');
   });
 
   runSeed();
-  logger.info('Database seeded successfully with users, departments, workflows, documents, and audit trails.');
+  logger.info('Database seeded successfully with users, departments, documents, and audit trails.');
 }
 
 // If run directly via CLI

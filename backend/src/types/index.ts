@@ -6,8 +6,6 @@ export type DocumentType = 'pdf' | 'docx' | 'image' | 'excel' | 'other';
 
 export type DocumentStatus = 'draft' | 'active' | 'archived' | 'deleted';
 
-export type WorkflowStatus = 'pending' | 'in_progress' | 'approved' | 'rejected' | 'cancelled';
-
 export type NotificationType = 'in_app' | 'email' | 'sms';
 
 export interface User {
@@ -93,70 +91,6 @@ export interface Tag {
   created_at: string;
 }
 
-export interface WorkflowTemplate {
-  workflow_id: string;
-  name: string;
-  description: string | null;
-  department_id: string | null;
-  department_name?: string;
-  created_by: string;
-  creator_name?: string;
-  is_active: boolean;
-  max_days_sla: number;
-  auto_escalate: boolean;
-  created_at: string;
-  updated_at: string;
-  steps?: WorkflowStep[];
-}
-
-export interface WorkflowStep {
-  step_id: string;
-  workflow_id: string;
-  step_order: number;
-  step_name: string;
-  approver_role: UserRole;
-  approver_user_id: string | null;
-  approver_user_name?: string;
-  is_parallel: boolean;
-  sla_hours: number;
-  on_approve_action: string;
-  on_reject_action: string;
-}
-
-export interface WorkflowInstance {
-  instance_id: string;
-  workflow_id: string;
-  workflow_name?: string;
-  document_id: string;
-  document_title?: string;
-  submitted_by: string;
-  submitter_name?: string;
-  submitter_email?: string;
-  current_step_id: string | null;
-  current_step_name?: string;
-  current_step_order?: number;
-  current_approver_role?: UserRole;
-  status: WorkflowStatus;
-  comments: string | null;
-  submitted_at: string;
-  completed_at: string | null;
-  updated_at: string;
-  steps?: WorkflowStep[];
-  logs?: WorkflowStepLog[];
-}
-
-export interface WorkflowStepLog {
-  log_id: string;
-  instance_id: string;
-  step_id: string | null;
-  step_name?: string;
-  actor_id: string;
-  actor_name?: string;
-  action: 'SUBMIT' | 'APPROVE' | 'REJECT' | 'DELEGATE' | 'CANCEL';
-  comments: string | null;
-  created_at: string;
-}
-
 export type NotificationPriority = 'NORMAL' | 'IMPORTANT' | 'URGENT' | 'ANNOUNCEMENT';
 
 export interface Notification {
@@ -197,6 +131,77 @@ export interface SystemSetting {
   value: string;
   description?: string;
   updated_at: string;
+}
+
+export type RequestStatus =
+  | 'DRAFT'
+  | 'SUBMITTED'
+  | 'VALIDATING'
+  | 'NEEDS_CORRECTION'
+  | 'PENDING_DEPT_REVIEW'
+  | 'PENDING_APPROVAL'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'GENERATING'
+  | 'READY'
+  | 'CLOSED'
+  | 'FAILED';
+
+export type RequestStage =
+  | 'SUBMISSION'
+  | 'DEPT_VERIFICATION'
+  | 'FACULTY_APPROVAL'
+  | 'CERTIFICATE'
+  | 'COMPLETED';
+
+export type ApprovalDecision = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SKIPPED';
+
+export type AutomationJobStatus =
+  | 'PENDING'
+  | 'RUNNING'
+  | 'RETRYING'
+  | 'COMPLETED'
+  | 'FAILED'
+  | 'CANCELLED';
+
+export type BotType =
+  | 'DOCUMENT_INTAKE'
+  | 'DOCUMENT_VERIFICATION'
+  | 'CERTIFICATE_GENERATION'
+  | 'NOTIFICATION'
+  | 'ARCHIVE'
+  | 'LEGACY_SYNC';
+
+export type LeaveStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+
+export interface StudentProfile {
+  student_id: string;
+  user_id: string;
+  enrollment_number: string;
+  department_id: string | null;
+  department_name?: string;
+  course_id: string | null;
+  course_name?: string;
+  course_code?: string;
+  semester: number;
+  academic_year: string;
+  full_name?: string;
+  email?: string;
+  is_active?: boolean;
+  created_at: string;
+}
+
+export interface FacultyProfile {
+  faculty_id: string;
+  user_id: string;
+  employee_id: string;
+  department_id: string | null;
+  department_name?: string;
+  designation: string;
+  full_name?: string;
+  email?: string;
+  is_active?: boolean;
+  created_at: string;
 }
 
 export interface ApiResponse<T = any> {

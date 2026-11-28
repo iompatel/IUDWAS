@@ -15,7 +15,7 @@ import {
 const router = Router();
 
 router.use(authenticate);
-router.use(requireRole('SUPER_ADMIN', 'DEPT_ADMIN'));
+router.use(requireRole('SUPER_ADMIN'));
 router.use(authenticatedIpLimiter, authenticatedUserLimiter);
 
 router.get('/', validate({ query: listAuditQuerySchema }), AuditController.getAuditLogs);

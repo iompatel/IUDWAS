@@ -5,8 +5,8 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
  * Live Updates (SSE) — LiveUpdatesContext.tsx
  * ============================================================================
  *
- * The backend pushes "something changed" signals (document uploaded, approval
- * step done, notification arrived…) over a Server-Sent-Events stream. This
+ * The backend pushes "something changed" signals (document uploaded,
+ * notification arrived…) over a Server-Sent-Events stream. This
  * provider owns ONE EventSource per open session and exposes:
  *
  *   - <LiveUpdatesProvider>     — mount once (AppLayout)
@@ -37,7 +37,8 @@ export const useLiveConnection = (): LiveUpdatesContextValue => useContext(LiveU
 /** Matches publishLiveEvent() types in the backend service. */
 const LIVE_EVENT_TYPES = [
   'document:changed',
-  'workflow:changed',
+  'request:changed',
+  'automation:changed',
   'notification:changed',
   'user:changed',
   'system:changed',
@@ -56,14 +57,7 @@ export const LiveUpdatesProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     const connect = () => {
       if (disposed) return;
-      const token = localStorage.getItem('iudwas_token');
-      if (!token) {
-        // Not logged in yet (login screen) — try again after a short wait
-        timerRef.current = setTimeout(connect, 5000);
-        return;
-      }
-
-      const es = new EventSource(`/api/v1/system/events?token=${encodeURIComponent(token)}`);
+      const es = new EventSource('/api/v1/system/events', { withCredentials: true });
       sourceRef.current = es;
 
       es.addEventListener('hello', () => {

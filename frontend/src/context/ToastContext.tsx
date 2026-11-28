@@ -6,7 +6,7 @@
  * ROLE & PURPOSE:
  * Provides application-wide user feedback notifications (success, error, warning, info)
  * and interactive celebration micro-animations (canvas confetti) for milestone events
- * such as workflow step approvals and successful uploads.
+ * such as successful uploads.
  *
  * WHAT THIS MODULE DOES:
  * 1. `showToast()`:

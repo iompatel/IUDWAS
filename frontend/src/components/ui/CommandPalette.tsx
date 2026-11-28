@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, FileText, GitPullRequest, Bot, Users, Building, Shield, Settings, ArrowRight } from 'lucide-react';
+import { Search, FileText, Bot, Users, Building, Shield, Settings, ArrowRight } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 
@@ -72,20 +72,27 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
   const quickNav = [
     { label: 'User Dashboard', path: '/dashboard', icon: <FileText className="w-5 h-5 text-apple-blue" /> },
     { label: 'Document Explorer', path: '/documents', icon: <FileText className="w-5 h-5 text-apple-purple" /> },
-    { label: 'Workflows & Requests', path: '/workflows', icon: <GitPullRequest className="w-5 h-5 text-apple-orange" /> },
     { label: 'AI Document Assistant', path: '/ai-assistant', icon: <Bot className="w-5 h-5 text-apple-teal" /> },
   ];
 
-  if (user?.role === 'SUPER_ADMIN' || user?.role === 'DEPT_ADMIN') {
+  if (user?.role === 'SUPER_ADMIN') {
     quickNav.push(
-      { label: 'Admin Dashboard', path: '/admin', icon: <Shield className="w-5 h-5 text-apple-red" /> },
+      { label: 'Admin Dashboard', path: '/admin/dashboard', icon: <Shield className="w-5 h-5 text-apple-red" /> },
       { label: 'Manage Users', path: '/admin/users', icon: <Users className="w-5 h-5 text-apple-blue" /> },
       { label: 'Manage Departments', path: '/admin/departments', icon: <Building className="w-5 h-5 text-apple-green" /> },
+      { label: 'Automation Center', path: '/admin/automation', icon: <Bot className="w-5 h-5 text-apple-purple" /> },
     );
-    // System Settings is Super-Admin-only (matches the RoleGuard in App.tsx)
-    if (user.role === 'SUPER_ADMIN') {
-      quickNav.push({ label: 'System Settings', path: '/admin/settings', icon: <Settings className="w-5 h-5 text-neutral-400" /> });
-    }
+    quickNav.push({ label: 'System Settings', path: '/admin/settings', icon: <Settings className="w-5 h-5 text-neutral-400" /> });
+  } else if (user?.role === 'DEPT_ADMIN') {
+    quickNav.push(
+      { label: 'Department Dashboard', path: '/department/dashboard', icon: <Shield className="w-5 h-5 text-apple-red" /> },
+      { label: 'Verification Queue', path: '/department/verification', icon: <FileText className="w-5 h-5 text-apple-orange" /> },
+      { label: 'Students & Faculty', path: '/department/students', icon: <Users className="w-5 h-5 text-apple-blue" /> },
+    );
+  } else if (user?.role === 'FACULTY') {
+    quickNav.push({ label: 'Assigned Requests', path: '/faculty/requests', icon: <FileText className="w-5 h-5 text-apple-orange" /> });
+  } else if (user?.role === 'STUDENT') {
+    quickNav.push({ label: 'New Certificate Request', path: '/student/new-request', icon: <FileText className="w-5 h-5 text-apple-green" /> });
   }
 
   return (

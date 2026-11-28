@@ -8,8 +8,9 @@ import { NotificationItem } from '../types';
 import { AppleCard } from '../components/ui/AppleCard';
 import { AppleButton } from '../components/ui/AppleButton';
 import { AppleBadge } from '../components/ui/AppleBadge';
-import { LoadingSpinner } from '../components/ui/LoadingSpinner';
-import { EmptyState } from '../components/ui/EmptyState';
+import { AppleSegmentedControl } from '../components/ui/AppleSegmentedControl';
+import { PageHeader } from '../components/ui/PageHeader';
+import { LoadingSpinner, EmptyState } from '../components/ui/LoadingSpinner';
 import { SendNotificationModal } from '../components/ui/SendNotificationModal';
 import {
   Bell,
@@ -19,21 +20,16 @@ import {
   Clock,
   Send,
   ShieldCheck,
-  Award,
-  AlertTriangle,
-  Info,
-  Sparkles,
 } from 'lucide-react';
 
 export const NotificationsPage: React.FC = () => {
-  const { user, isAdmin, isDeptAdmin, isFaculty } = useAuth();
+  const { isAdmin, isDeptAdmin, isFaculty } = useAuth();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterUnread, setFilterUnread] = useState(false);
   const [isSendModalOpen, setIsSendModalOpen] = useState(false);
   const { showToast } = useToast();
 
-  // Live updates: the notifications list refreshes itself when one arrives
   useLiveEvents(['notification:changed'], () => {
     void loadNotifications();
   }, 400);
@@ -47,7 +43,7 @@ export const NotificationsPage: React.FC = () => {
       const res = await api.notifications.list({ unread: filterUnread || undefined, limit: 50 });
       setNotifications(res.data);
     } catch (err: any) {
-      showToast('error', 'Notification Error', err.message);
+      showToast('error', 'Notification error', err.message);
     } finally {
       setLoading(false);
     }
@@ -55,6 +51,7 @@ export const NotificationsPage: React.FC = () => {
 
   useEffect(() => {
     loadNotifications();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterUnread]);
 
   const handleMarkRead = async (id: string, e: React.MouseEvent) => {
@@ -65,7 +62,7 @@ export const NotificationsPage: React.FC = () => {
         prev.map((n) => (n.notification_id === id ? { ...n, is_read: true } : n))
       );
     } catch (err: any) {
-      showToast('error', 'Error', err.message);
+      showToast('error', 'Could not mark as read', err.message);
     }
   };
 
@@ -73,9 +70,9 @@ export const NotificationsPage: React.FC = () => {
     try {
       await api.notifications.markAllRead();
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
-      showToast('success', 'Completed', 'All notifications marked as read.');
+      showToast('success', 'All caught up', 'Every notification is marked as read.');
     } catch (err: any) {
-      showToast('error', 'Error', err.message);
+      showToast('error', 'Could not mark all as read', err.message);
     }
   };
 
@@ -87,9 +84,7 @@ export const NotificationsPage: React.FC = () => {
       );
     }
 
-    if (n.related_resource_type === 'workflow_instance' && n.related_resource_id) {
-      navigate(`/workflows?view=${n.related_resource_id}`);
-    } else if (n.related_resource_type === 'document' && n.related_resource_id) {
+    if (n.related_resource_type === 'document' && n.related_resource_id) {
       navigate(`/documents?highlight=${n.related_resource_id}`);
     }
   };
@@ -107,164 +102,145 @@ export const NotificationsPage: React.FC = () => {
     }
   };
 
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
+
   return (
-    <div className="space-y-6 animate-apple-fade-in max-w-4xl mx-auto">
-      {/* Header & Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-white flex items-center gap-2.5">
-            <Bell className="w-6 h-6 text-apple-blue" />
-            Notifications & Announcements
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Real-time status updates on submitted workflows, OCR processing, and official signed university notices.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {canSend && (
+    <div className="mx-auto max-w-4xl space-y-6 animate-apple-fade-in">
+      <PageHeader
+        eyebrow="Inbox"
+        title="Notifications"
+        description="Real-time status updates on processing and official signed university notices."
+        actions={
+          <>
+            {canSend && (
+              <AppleButton size="sm" icon={<Send className="h-4 w-4" />} onClick={() => setIsSendModalOpen(true)}>
+                Send notification
+              </AppleButton>
+            )}
             <AppleButton
-              variant="primary"
+              variant="secondary"
               size="sm"
-              icon={<Send className="w-5 h-5" />}
-              onClick={() => setIsSendModalOpen(true)}
+              icon={<CheckCheck className="h-4 w-4" />}
+              onClick={handleMarkAllRead}
+              disabled={notifications.length === 0 || unreadCount === 0}
             >
-              Send Notification
+              Mark all read
             </AppleButton>
-          )}
+          </>
+        }
+      />
 
-          <AppleButton
-            variant="glass"
-            size="sm"
-            onClick={() => setFilterUnread(!filterUnread)}
-          >
-            {filterUnread ? 'Show All' : 'Show Unread Only'}
-          </AppleButton>
-
-          <AppleButton
-            variant="secondary"
-            size="sm"
-            icon={<CheckCheck className="w-5 h-5" />}
-            onClick={handleMarkAllRead}
-            disabled={notifications.length === 0 || notifications.every((n) => n.is_read)}
-          >
-            Mark All Read
-          </AppleButton>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <AppleSegmentedControl
+          options={[
+            { value: 'all', label: 'All', count: notifications.length },
+            { value: 'unread', label: 'Unread', count: unreadCount },
+          ]}
+          value={filterUnread ? 'unread' : 'all'}
+          onChange={(value) => setFilterUnread(value === 'unread')}
+          size="sm"
+        />
+        <span className="num hidden text-[11px] text-[color:var(--label-tertiary)] sm:block">
+          {unreadCount} unread
+        </span>
       </div>
 
-      {/* Notifications Feed Card */}
-      <AppleCard className="p-0 overflow-hidden">
+      <AppleCard className="overflow-hidden p-0">
         {loading ? (
           <div className="p-12">
             <LoadingSpinner message="Retrieving alerts and announcements..." />
           </div>
         ) : notifications.length === 0 ? (
-          <div className="p-12">
+          <div className="p-10">
             <EmptyState
-              title="No Notifications"
-              description={filterUnread ? 'You have no unread notifications.' : 'Your notification feed is clear.'}
+              title={filterUnread ? 'No unread notifications' : 'Your inbox is clear'}
+              description={filterUnread ? 'Switch to All to review earlier messages.' : 'Workflow updates and official notices will appear here.'}
+              icon={<Bell className="h-5 w-5" />}
             />
           </div>
         ) : (
-          <div className="divide-y divide-black/5 dark:divide-white/5">
+          <div className="divide-y divide-[color:var(--separator)]">
             {notifications.map((n) => (
               <div
                 key={n.notification_id}
                 onClick={() => handleNotificationClick(n)}
-                className={`p-4 sm:p-5 flex items-start justify-between gap-4 transition-colors cursor-pointer apple-press ${
-                  !n.is_read
-                    ? 'bg-blue-500/[0.04] dark:bg-blue-500/[0.06] hover:bg-blue-500/[0.08]'
-                    : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.02]'
+                className={`flex cursor-pointer items-start justify-between gap-4 p-4 transition-colors sm:p-5 ${
+                  !n.is_read ? 'bg-apple-blue/[0.05] hover:bg-apple-blue/[0.08]' : 'hover:bg-[color:var(--fill)]'
                 }`}
               >
-                <div className="flex items-start gap-3.5 flex-1 min-w-0">
-                  {/* Unread indicator */}
-                  <div
-                    className={`w-2.5 h-2.5 rounded-full mt-1.5 flex-shrink-0 ${
-                      !n.is_read ? 'bg-apple-blue shadow-sm ring-4 ring-apple-blue/20' : 'bg-transparent'
+                <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                  <span
+                    className={`mt-1.5 h-2 w-2 flex-shrink-0 rounded-full ${
+                      !n.is_read ? 'bg-apple-blue' : 'bg-transparent'
                     }`}
+                    aria-hidden="true"
                   />
 
-                  <div className="space-y-2 flex-1 min-w-0">
-                    {/* Header: Title & Badges */}
+                  <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4
-                        className={`text-sm ${
-                          !n.is_read
-                            ? 'font-bold text-neutral-900 dark:text-white'
-                            : 'font-semibold text-neutral-700 dark:text-neutral-300'
-                        }`}
-                      >
+                      <h4 className={`text-[13px] ${!n.is_read ? 'font-semibold text-[color:var(--label-primary)]' : 'font-medium text-[color:var(--label-secondary)]'}`}>
                         {n.title}
                       </h4>
                       {getPriorityBadge(n.priority)}
                       {n.related_resource_type && (
-                        <AppleBadge variant="blue" size="sm">
-                          {n.related_resource_type.replace('_', ' ')}
+                        <AppleBadge variant="gray" size="sm">
+                          {n.related_resource_type.replace(/_/g, ' ')}
                         </AppleBadge>
                       )}
+                      {!n.is_read && <span className="sr-only">Unread</span>}
                     </div>
 
-                    {/* Message Body */}
-                    <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed break-words whitespace-pre-line">
+                    <p className="whitespace-pre-line break-words text-[12px] leading-relaxed text-[color:var(--label-secondary)]">
                       {n.message}
                     </p>
 
-                    {/* Digital Signature & Sender Identification Block */}
                     {n.sender_name && (
-                      <div className="mt-2.5 p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.04] border border-black/5 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-6 h-6 rounded-full overflow-hidden bg-apple-blue/10 dark:bg-apple-blue/20 text-apple-blue flex items-center justify-center font-bold text-[10px] flex-shrink-0 border border-apple-blue/20">
+                      <div className="mt-2.5 flex flex-col justify-between gap-2 rounded-xl border border-[color:var(--separator)] bg-[color:var(--fill)] p-2.5 text-[11px] sm:flex-row sm:items-center">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-apple-blue/10 text-[10px] font-semibold text-apple-blue dark:bg-[#0A84FF]/20 dark:text-[#6BB6FF]">
                             {n.sender_avatar_url ? (
-                              <img
-                                src={n.sender_avatar_url}
-                                alt={n.sender_name}
-                                className="w-full h-full object-cover"
-                              />
+                              <img src={n.sender_avatar_url} alt={n.sender_name} className="h-full w-full object-cover" />
                             ) : (
                               <span>{n.sender_name.charAt(0).toUpperCase()}</span>
                             )}
-                          </div>
+                          </span>
                           <div className="min-w-0 truncate">
-                            <span className="font-semibold text-neutral-800 dark:text-neutral-200">
-                              {n.sender_name}
-                            </span>
-                            <span className="text-[11px] text-neutral-400 ml-1.5">
-                              ({n.sender_role?.replace('_', ' ')} · {n.sender_department_name})
+                            <span className="font-semibold text-[color:var(--label-primary)]">{n.sender_name}</span>
+                            <span className="ml-1.5 text-[10px] text-[color:var(--label-tertiary)]">
+                              {n.sender_role?.replace(/_/g, ' ')} · {n.sender_department_name}
                             </span>
                           </div>
                         </div>
 
                         {n.sender_signature && (
-                          <div className="flex items-center gap-1.5 text-[10px] font-mono text-apple-blue bg-apple-blue/10 dark:bg-apple-blue/20 px-2 py-1 rounded-lg flex-shrink-0">
-                            <ShieldCheck className="w-4 h-4 text-apple-blue" />
+                          <div className="flex flex-shrink-0 items-center gap-1.5 rounded-md bg-apple-blue/10 px-2 py-1 font-mono text-[10px] text-apple-blue dark:bg-[#0A84FF]/20 dark:text-[#6BB6FF]">
+                            <ShieldCheck className="h-3.5 w-3.5" />
                             <span>Signed: {n.sender_signature}</span>
                           </div>
                         )}
                       </div>
                     )}
 
-                    {/* Timestamp */}
-                    <p className="text-[11px] text-neutral-400 flex items-center gap-1 mt-1">
-                      <Clock className="w-3 h-3" />
+                    <p className="num flex items-center gap-1 text-[10px] text-[color:var(--label-tertiary)]">
+                      <Clock className="h-3 w-3" />
                       <span>{new Date(n.created_at).toLocaleString()}</span>
                     </p>
                   </div>
                 </div>
 
-                {/* Right: Actions */}
-                <div className="flex items-center gap-1 flex-shrink-0 pt-1">
+                <div className="flex flex-shrink-0 items-center gap-1 pt-1">
                   {!n.is_read && (
-                    <button
+                    <AppleButton
+                      variant="ghost"
+                      size="sm"
+                      icon={<Check className="h-4 w-4" />}
                       onClick={(e) => handleMarkRead(n.notification_id, e)}
-                      className="p-2 rounded-lg text-neutral-400 hover:text-apple-blue hover:bg-black/5 dark:hover:bg-white/10"
                       title="Mark as read"
                     >
-                      <Check className="w-5 h-5" />
-                    </button>
+                      Read
+                    </AppleButton>
                   )}
-                  <ArrowRight className="w-5 h-5 text-neutral-400" />
+                  <ArrowRight className="h-4 w-4 text-[color:var(--label-tertiary)]" />
                 </div>
               </div>
             ))}
@@ -272,7 +248,6 @@ export const NotificationsPage: React.FC = () => {
         )}
       </AppleCard>
 
-      {/* Send Notification Modal */}
       <SendNotificationModal
         isOpen={isSendModalOpen}
         onClose={() => setIsSendModalOpen(false)}

@@ -16,7 +16,9 @@ const router = Router();
 router.get('/health', publicReadLimiter, SystemController.getHealth);
 
 // Settings endpoints require authentication (admin-only for writes)
-router.get('/settings', authenticate, authenticatedIpLimiter, authenticatedUserLimiter, SystemController.getSettings);
+router.get('/settings', authenticate, requireRole('SUPER_ADMIN'), authenticatedIpLimiter, authenticatedUserLimiter, SystemController.getSettings);
 router.put('/settings', authenticate, requireRole('SUPER_ADMIN'), authenticatedIpLimiter, authenticatedUserLimiter, validate({ body: updateSettingsSchema }), SystemController.updateSettings);
+router.get('/backups', authenticate, requireRole('SUPER_ADMIN'), authenticatedIpLimiter, authenticatedUserLimiter, SystemController.listBackups);
+router.post('/backups', authenticate, requireRole('SUPER_ADMIN'), authenticatedIpLimiter, authenticatedUserLimiter, SystemController.createBackup);
 
 export default router;

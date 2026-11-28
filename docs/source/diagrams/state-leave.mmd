@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> PENDING : faculty submits leave
+  PENDING --> APPROVED : department approves
+  PENDING --> REJECTED : department rejects
+  PENDING --> CANCELLED : faculty cancels
+  APPROVED --> [*]
+  REJECTED --> [*]
+  CANCELLED --> [*]

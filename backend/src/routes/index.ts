@@ -14,13 +14,12 @@
  * - `/api/v1/documents`          -> Document Vault, Uploads, Versions, Sharing
  * - `/api/v1/categories`         -> Document Classification Categories
  * - `/api/v1/tags`               -> Metadata Taxonomy Tags
- * - `/api/v1/workflows`          -> Approval Workflow Templates & Step Definitions
- * - `/api/v1/workflow-instances` -> Active Approval Requests & Execution State Machine
  * - `/api/v1/notifications`      -> Notifications, Badges, Digitally Signed Broadcasts
  * - `/api/v1/audit`              -> Immutable Audit Trail & Access Logs
  * - `/api/v1/analytics`          -> Institutional Telemetry & User Dashboard KPIs
  * - `/api/v1/system`             -> System Health Telemetry & Global Settings
  * - `/api/v1/ai`                 -> AI OCR Extraction, Classifier, Summarizer, Chat
+ * - `/api/v1/automation`         -> Unattended RPA Engine Control Plane
  * ============================================================================
  */
 
@@ -30,14 +29,20 @@ import usersRoutes from './users.routes';
 import departmentsRoutes from './departments.routes';
 import documentsRoutes from './documents.routes';
 import { categoriesRouter, tagsRouter } from './categories.routes';
-import workflowsRoutes from './workflows.routes';
-import workflowInstancesRoutes from './workflow-instances.routes';
 import notificationsRoutes from './notifications.routes';
 import auditRoutes from './audit.routes';
 import analyticsRoutes from './analytics.routes';
 import systemRoutes from './system.routes';
 import liveEventsRoutes from './live.routes';
 import aiRoutes from './ai.routes';
+import requestsRoutes from './requests.routes';
+import { workflowsRouter, approvalsRouter } from './workflows.routes';
+import { studentRouter, departmentRouter, facultyRouter } from './role-portals.routes';
+import automationRoutes from './automation.routes';
+import certificatesRoutes from './certificates.routes';
+import reportsRoutes from './reports.routes';
+import academicRoutes from './academic.routes';
+import adminRoutes from './admin.routes';
 
 const router = Router();
 
@@ -47,8 +52,6 @@ router.use('/departments', departmentsRoutes);
 router.use('/documents', documentsRoutes);
 router.use('/categories', categoriesRouter);
 router.use('/tags', tagsRouter);
-router.use('/workflows', workflowsRoutes);
-router.use('/workflow-instances', workflowInstancesRoutes);
 router.use('/notifications', notificationsRoutes);
 router.use('/audit', auditRoutes);
 router.use('/analytics', analyticsRoutes);
@@ -58,5 +61,20 @@ router.use('/analytics', analyticsRoutes);
 router.use('/system', liveEventsRoutes);
 router.use('/system', systemRoutes);
 router.use('/ai', aiRoutes);
+router.use('/requests', requestsRoutes);
+router.use('/workflows', workflowsRouter);
+router.use('/approvals', approvalsRouter);
+router.use('/student', studentRouter);
+router.use('/department', departmentRouter);
+router.use('/faculty', facultyRouter);
+router.use('/automation', automationRoutes);
+router.use('/certificates', certificatesRoutes);
+router.use('/reports', reportsRoutes);
+router.use('/academic', academicRoutes);
+router.use('/admin', adminRoutes);
+router.use('/student/documents', documentsRoutes);
+router.use('/student/notifications', notificationsRoutes);
+router.use('/faculty/documents', documentsRoutes);
+router.use('/department/documents', documentsRoutes);
 
 export default router;

@@ -30,6 +30,18 @@ import { sendSuccess, sendError } from '../utils/response';
 import { recordAuditLog } from '../middleware/audit.middleware';
 
 export class DepartmentsController {
+  static async listPublicDepartments(req: Request, res: Response): Promise<void> {
+    try {
+      const rows = getDatabase().prepare(`
+        SELECT department_id, name, code, is_active, created_at
+        FROM departments WHERE is_active = 1 ORDER BY name
+      `).all().map((row: any) => ({ ...row, is_active: Boolean(row.is_active) }));
+      sendSuccess(res, rows);
+    } catch (err: any) {
+      sendError(res, 'DEPTS_PUBLIC_LIST_ERROR', err.message, 500);
+    }
+  }
+
   static async listDepartments(req: Request, res: Response): Promise<void> {
     try {
       const db = getDatabase();

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { AuthController } from '../controllers/auth.controller';
 import { authenticate } from '../middleware/auth.middleware';
-import { avatarUpload } from '../middleware/upload.middleware';
+import { avatarUpload, validateUploadedFileMiddleware } from '../middleware/upload.middleware';
 import { validate } from '../middleware/validate.middleware';
 import {
   registerSchema,
@@ -39,7 +39,7 @@ router.post('/logout',          authenticate, authenticatedIpLimiter, authentica
 router.get('/me',               authenticate, authenticatedIpLimiter, authenticatedUserLimiter, AuthController.me);
 router.put('/profile',          authenticate, authenticatedIpLimiter, authenticatedUserLimiter, AuthController.updateProfile);
 router.put('/change-password',  authenticate, authenticatedIpLimiter, authenticatedUserLimiter, AuthController.changePassword);
-router.post('/avatar',          authenticate, authenticatedIpLimiter, authenticatedUserLimiter, avatarUpload.single('avatar'), AuthController.uploadAvatar);
+router.post('/avatar',          authenticate, authenticatedIpLimiter, authenticatedUserLimiter, avatarUpload.single('avatar'), validateUploadedFileMiddleware, AuthController.uploadAvatar);
 router.delete('/avatar',        authenticate, authenticatedIpLimiter, authenticatedUserLimiter, AuthController.deleteAvatar);
 
 export default router;

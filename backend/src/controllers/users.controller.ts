@@ -35,6 +35,7 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { v4 as uuidv4 } from 'uuid';
+import fs from 'fs';
 import { getDatabase } from '../db/database';
 import { sendSuccess, sendError } from '../utils/response';
 import { recordAuditLog } from '../middleware/audit.middleware';
@@ -143,6 +144,21 @@ export class UsersController {
         return;
       }
 
+      if (req.user?.role === 'DEPT_ADMIN' && user.department_id !== req.user.departmentId) {
+        sendError(res, 'DEPARTMENT_SCOPE_FORBIDDEN', 'You can only view users in your assigned department', 403);
+        return;
+      }
+      if (req.user?.role === 'FACULTY' && user.user_id !== req.user.userId) {
+        const assigned = db.prepare(`
+          SELECT 1 FROM document_requests r
+          WHERE r.requester_id = ? AND r.assigned_to = ? LIMIT 1
+        `).get(user.user_id, req.user.userId);
+        if (!assigned) {
+          sendError(res, 'USER_ACCESS_FORBIDDEN', 'You can only view students assigned through your approval requests', 403);
+          return;
+        }
+      }
+
       sendSuccess(res, {
         ...user,
         is_active: Boolean(user.is_active),
@@ -173,6 +189,10 @@ export class UsersController {
           sendError(res, 'FORBIDDEN_ROLE_ASSIGNMENT', 'Department admins cannot create administrators', 403);
           return;
         }
+        if (!req.user.departmentId || (department_id && department_id !== req.user.departmentId)) {
+          sendError(res, 'DEPARTMENT_SCOPE_FORBIDDEN', 'Department admins can only create users in their assigned department', 403);
+          return;
+        }
       }
 
       const db = getDatabase();
@@ -184,11 +204,12 @@ export class UsersController {
 
       const userId = uuidv4();
       const passwordHash = bcrypt.hashSync(password, 10);
+      const effectiveDepartmentId = req.user?.role === 'DEPT_ADMIN' ? req.user.departmentId : (department_id || null);
 
       db.prepare(`
         INSERT INTO users (user_id, email, password_hash, full_name, role, department_id, employee_id, avatar_url, is_active, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, datetime('now'), datetime('now'))
-      `).run(userId, email.toLowerCase(), passwordHash, full_name, role, department_id || null, employee_id || null, avatar_url || null);
+      `).run(userId, email.toLowerCase(), passwordHash, full_name, role, effectiveDepartmentId, employee_id || null, avatar_url || null);
 
       recordAuditLog(req.user?.userId || null, 'ADMIN_USER_CREATE', 'USER', userId, req.ip, req.headers['user-agent'] as string, { email, role, department_id });
 
@@ -219,6 +240,21 @@ export class UsersController {
       if (!user) {
         sendError(res, 'USER_NOT_FOUND', 'User not found', 404);
         return;
+      }
+
+      if (req.user?.role === 'DEPT_ADMIN') {
+        if (user.department_id !== req.user.departmentId) {
+          sendError(res, 'DEPARTMENT_SCOPE_FORBIDDEN', 'You can only update users in your assigned department', 403);
+          return;
+        }
+        if (!['FACULTY', 'STUDENT'].includes(user.role)) {
+          sendError(res, 'FORBIDDEN_ROLE_ASSIGNMENT', 'Department admins cannot modify administrator accounts', 403);
+          return;
+        }
+        if ((role && !['FACULTY', 'STUDENT'].includes(role)) || (department_id && department_id !== req.user.departmentId)) {
+          sendError(res, 'FORBIDDEN_ROLE_ASSIGNMENT', 'Department admins may only manage student and faculty accounts in their department', 403);
+          return;
+        }
       }
 
       // Guard: Cannot remove last SUPER_ADMIN
@@ -274,10 +310,24 @@ export class UsersController {
       }
 
       const db = getDatabase();
-      const user = db.prepare('SELECT user_id FROM users WHERE user_id = ?').get(id) as any;
+      const user = db.prepare('SELECT user_id, department_id FROM users WHERE user_id = ?').get(id) as any;
       if (!user) {
+        try { fs.unlinkSync(req.file.path); } catch {}
         sendError(res, 'USER_NOT_FOUND', 'User not found', 404);
         return;
+      }
+      if (req.user?.role === 'DEPT_ADMIN' && user.department_id !== req.user.departmentId) {
+        try { fs.unlinkSync(req.file.path); } catch {}
+        sendError(res, 'DEPARTMENT_SCOPE_FORBIDDEN', 'You can only update users in your assigned department', 403);
+        return;
+      }
+      if (req.user?.role === 'DEPT_ADMIN') {
+        const managedRole = (db.prepare('SELECT role FROM users WHERE user_id = ?').get(id) as any)?.role;
+        if (!['FACULTY', 'STUDENT'].includes(managedRole)) {
+          try { fs.unlinkSync(req.file.path); } catch {}
+          sendError(res, 'FORBIDDEN_ROLE_ASSIGNMENT', 'Department admins cannot modify administrator accounts', 403);
+          return;
+        }
       }
 
       const avatarUrl = `/uploads/avatars/${req.file.filename}`;
@@ -311,9 +361,17 @@ export class UsersController {
       const { id } = req.params;
       const db = getDatabase();
 
-      const user = db.prepare('SELECT user_id, role, is_active FROM users WHERE user_id = ?').get(id) as any;
+      const user = db.prepare('SELECT user_id, role, department_id, is_active FROM users WHERE user_id = ?').get(id) as any;
       if (!user) {
         sendError(res, 'USER_NOT_FOUND', 'User not found', 404);
+        return;
+      }
+      if (req.user?.role === 'DEPT_ADMIN' && user.department_id !== req.user.departmentId) {
+        sendError(res, 'DEPARTMENT_SCOPE_FORBIDDEN', 'You can only manage users in your assigned department', 403);
+        return;
+      }
+      if (req.user?.role === 'DEPT_ADMIN' && !['FACULTY', 'STUDENT'].includes(user.role)) {
+        sendError(res, 'FORBIDDEN_ROLE_ASSIGNMENT', 'Department admins cannot change administrator status', 403);
         return;
       }
 
@@ -394,20 +452,20 @@ export class UsersController {
         }
       }
 
-      // Check if user has uploaded documents or submitted workflows
+      // Check if user has uploaded documents
       const hasDocs = db.prepare('SELECT COUNT(*) as c FROM documents WHERE uploaded_by = ?').get(id) as { c: number };
-      const hasWorkflows = db.prepare('SELECT COUNT(*) as c FROM workflow_instances WHERE submitted_by = ?').get(id) as { c: number };
+      const hasRequests = db.prepare('SELECT COUNT(*) as c FROM document_requests WHERE requester_id = ?').get(id) as { c: number };
 
-      if (hasDocs.c > 0 || hasWorkflows.c > 0) {
+      if (hasDocs.c > 0 || hasRequests.c > 0) {
         // Safe soft-deactivate instead of hard delete to preserve relational integrity & audit trail
         db.prepare("UPDATE users SET is_active = 0, updated_at = datetime('now') WHERE user_id = ?").run(id);
         db.prepare("UPDATE refresh_tokens SET revoked_at = datetime('now') WHERE user_id = ?").run(id);
 
         recordAuditLog(req.user?.userId || null, 'USER_SAFE_DEACTIVATED', 'USER', id, req.ip, req.headers['user-agent'] as string, {
-          reason: 'User has associated document or workflow records, deactivated safely'
+          reason: 'User has associated document or request records, deactivated safely'
         });
 
-        sendSuccess(res, { message: 'User has associated documents or workflows. Account was safely deactivated.' });
+        sendSuccess(res, { message: 'User has associated documents or requests. Account was safely deactivated.' });
         return;
       }
 
@@ -427,13 +485,16 @@ export class UsersController {
   static async exportUsersCsv(req: Request, res: Response): Promise<void> {
     try {
       const db = getDatabase();
+      const exportScope = req.user?.role === 'DEPT_ADMIN' ? 'WHERE u.department_id = ?' : '';
+      const exportParams = req.user?.role === 'DEPT_ADMIN' ? [req.user.departmentId || ''] : [];
       const users = db.prepare(`
         SELECT u.user_id, u.email, u.full_name, u.role, u.employee_id, u.is_active, u.created_at, u.last_login,
                d.name as department_name, d.code as department_code
         FROM users u
         LEFT JOIN departments d ON u.department_id = d.department_id
+        ${exportScope}
         ORDER BY u.created_at DESC
-      `).all() as any[];
+      `).all(...exportParams) as any[];
 
       const headers = ['User ID', 'Full Name', 'Email', 'Role', 'Department', 'Employee/Student ID', 'Status', 'Last Login', 'Created At'];
       const rows = users.map(u => [

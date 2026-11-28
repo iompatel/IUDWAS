@@ -22,13 +22,13 @@ export function AppleSegmentedControl<T extends string | number>({
   className = '',
   size = 'md',
 }: AppleSegmentedControlProps<T>) {
-  const sizeClasses = size === 'sm' ? 'p-0.5 text-xs' : 'p-1 text-sm';
-  const itemPadding = size === 'sm' ? 'px-3 py-1 text-xs' : 'px-4 py-1.5 text-sm';
+  const sizeClasses = size === 'sm' ? 'p-0.5 text-[11px]' : 'p-1 text-[12px]';
+  const itemPadding = size === 'sm' ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-[12px]';
 
   return (
     <div
       role="tablist"
-      className={`inline-flex items-center rounded-2xl bg-[#767680]/12 dark:bg-[#767680]/24 backdrop-blur-apple p-1 select-none border border-black/5 dark:border-white/5 ${sizeClasses} ${className}`}
+      className={`inline-flex select-none items-center rounded-[12px] border border-[color:var(--separator)] bg-[color:var(--fill)] p-1 ${sizeClasses} ${className}`}
     >
       {options.map((opt) => {
         const isSelected = opt.value === value;
@@ -39,20 +39,20 @@ export function AppleSegmentedControl<T extends string | number>({
             aria-selected={isSelected}
             type="button"
             onClick={() => onChange(opt.value)}
-            className={`relative flex items-center justify-center gap-1.5 font-semibold rounded-xl transition-all duration-200 apple-press ${itemPadding} ${
+            className={`apple-press relative flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] font-semibold transition-colors ${itemPadding} ${
               isSelected
-                ? 'bg-white dark:bg-[#2C2C2E] text-neutral-900 dark:text-white shadow-sm border border-black/5 dark:border-white/10'
-                : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                ? 'bg-[color:var(--panel)] text-[color:var(--label-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.10)]'
+                : 'text-[color:var(--label-secondary)] hover:text-[color:var(--label-primary)]'
             }`}
           >
-            {opt.icon && <span className="flex-shrink-0">{opt.icon}</span>}
+            {opt.icon && <span className="flex-shrink-0 opacity-80">{opt.icon}</span>}
             <span>{opt.label}</span>
             {opt.count !== undefined && (
               <span
-                className={`ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full transition-colors ${
+                className={`num ml-0.5 rounded-full px-1.5 py-px text-[10px] font-semibold ${
                   isSelected
-                    ? 'bg-apple-blue text-white shadow-xs'
-                    : 'bg-black/10 dark:bg-white/15 text-neutral-600 dark:text-neutral-300'
+                    ? 'bg-apple-blue/12 text-apple-blue'
+                    : 'bg-[color:var(--fill-strong)] text-[color:var(--label-secondary)]'
                 }`}
               >
                 {opt.count}

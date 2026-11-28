@@ -12,7 +12,7 @@ const router = Router();
 router.use(authenticate);
 router.use(authenticatedIpLimiter, authenticatedUserLimiter);
 
-router.get('/admin', requireRole('SUPER_ADMIN', 'DEPT_ADMIN'), AnalyticsController.getAdminMetrics);
+router.get('/admin', requireRole('SUPER_ADMIN'), AnalyticsController.getAdminMetrics);
 router.get('/user', AnalyticsController.getUserDashboardMetrics);
 
 export default router;

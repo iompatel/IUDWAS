@@ -1,12 +1,15 @@
 {
-  "timestamp": "2026-08-18T09:41:13.974Z",
+  "timestamp": "2026-11-04T03:00:31.126Z",
   "mode": "local",
+  "scanned": false,
   "checks": {
     "envFilesProtected": true,
-    "gitIgnoreExists": false,
-    "noHardcodedSecrets": true
+    "gitIgnoreExists": true,
+    "noHardcodedSecrets": null
   },
-  "riskLevel": "low",
-  "recommendations": [],
-  "note": "Install Claude Code CLI for AI-powered security analysis"
+  "riskLevel": "unknown",
+  "recommendations": [
+    "No secret scan or code analysis was performed by the local fallback; install Claude Code CLI for AI-powered security analysis."
+  ],
+  "note": "Local fallback checks file presence only; it does not scan source contents."
 }

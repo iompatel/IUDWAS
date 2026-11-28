@@ -1,76 +1,76 @@
 {
   "running": false,
-  "startedAt": "2026-08-18T08:37:23.333Z",
+  "startedAt": "2026-11-04T02:28:03.211Z",
   "workers": {
     "map": {
-      "runCount": 4,
-      "successCount": 4,
-      "failureCount": 0,
-      "averageDurationMs": 35.75,
-      "isRunning": false,
-      "nextRun": "2026-08-18T10:25:57.016Z",
-      "lastStartedAt": "2026-08-18T09:41:13.905Z",
-      "lastRun": "2026-08-18T09:41:13.926Z"
-    },
-    "audit": {
       "runCount": 7,
       "successCount": 7,
       "failureCount": 0,
-      "averageDurationMs": 19,
-      "isRunning": false,
-      "nextRun": "2026-08-18T10:20:57.017Z",
-      "lastStartedAt": "2026-08-18T09:41:13.958Z",
-      "lastRun": "2026-08-18T09:41:13.995Z"
+      "averageDurationMs": 28,
+      "lastRun": "2026-11-04T02:58:03.234Z",
+      "lastStartedAt": "2026-11-04T02:58:03.213Z",
+      "nextRun": "2026-11-04T03:43:03.209Z",
+      "isRunning": false
+    },
+    "audit": {
+      "runCount": 11,
+      "successCount": 11,
+      "failureCount": 0,
+      "averageDurationMs": 17.363636363636363,
+      "lastRun": "2026-11-04T03:00:31.127Z",
+      "lastStartedAt": "2026-11-04T03:00:31.113Z",
+      "nextRun": "2026-11-04T03:40:31.100Z",
+      "isRunning": false
     },
     "optimize": {
-      "runCount": 4,
-      "successCount": 4,
+      "runCount": 6,
+      "successCount": 6,
       "failureCount": 0,
-      "averageDurationMs": 24.75,
-      "isRunning": false,
-      "nextRun": "2026-08-18T10:25:57.017Z",
-      "lastStartedAt": "2026-08-18T09:41:13.935Z",
-      "lastRun": "2026-08-18T09:41:13.975Z"
+      "averageDurationMs": 21,
+      "lastRun": "2026-11-04T02:56:03.354Z",
+      "lastStartedAt": "2026-11-04T02:56:03.337Z",
+      "nextRun": "2026-11-04T03:32:03.139Z",
+      "isRunning": false
     },
     "consolidate": {
-      "runCount": 2,
-      "successCount": 2,
-      "failureCount": 0,
-      "averageDurationMs": 251,
-      "isRunning": false,
-      "nextRun": "2026-08-18T10:13:23.232Z",
-      "lastStartedAt": "2026-08-18T09:41:13.842Z",
-      "lastRun": "2026-08-18T09:41:13.887Z"
-    },
-    "testgaps": {
       "runCount": 3,
       "successCount": 3,
       "failureCount": 0,
-      "averageDurationMs": 28,
-      "isRunning": false,
-      "nextRun": "2026-08-18T10:31:26.840Z",
-      "lastStartedAt": "2026-08-18T09:41:13.946Z",
-      "lastRun": "2026-08-18T09:41:13.985Z"
+      "averageDurationMs": 177.33333333333334,
+      "lastRun": "2026-11-04T02:34:03.229Z",
+      "lastStartedAt": "2026-11-04T02:34:03.199Z",
+      "nextRun": "2026-11-04T03:34:03.216Z",
+      "isRunning": false
+    },
+    "testgaps": {
+      "runCount": 5,
+      "successCount": 5,
+      "failureCount": 0,
+      "averageDurationMs": 22.4,
+      "lastRun": "2026-11-04T02:56:03.242Z",
+      "lastStartedAt": "2026-11-04T02:56:03.230Z",
+      "nextRun": "2026-11-04T03:36:03.201Z",
+      "isRunning": false
     },
     "backup": {
-      "runCount": 1,
-      "successCount": 1,
+      "runCount": 2,
+      "successCount": 2,
       "failureCount": 0,
-      "averageDurationMs": 63,
-      "isRunning": false,
-      "nextRun": "2026-08-19T08:47:23.317Z",
-      "lastStartedAt": "2026-08-18T08:52:23.965Z",
-      "lastRun": "2026-08-18T08:52:24.028Z"
+      "averageDurationMs": 96,
+      "lastRun": "2026-11-04T02:56:03.382Z",
+      "lastStartedAt": "2026-11-04T02:56:03.253Z",
+      "nextRun": "2026-11-05T02:38:03.191Z",
+      "isRunning": false
     },
     "harness": {
-      "runCount": 1,
-      "successCount": 1,
+      "runCount": 2,
+      "successCount": 2,
       "failureCount": 0,
-      "averageDurationMs": 30,
-      "isRunning": false,
-      "nextRun": "2026-08-18T14:49:23.316Z",
-      "lastStartedAt": "2026-08-18T08:52:23.986Z",
-      "lastRun": "2026-08-18T08:52:24.016Z"
+      "averageDurationMs": 24,
+      "lastRun": "2026-11-04T02:56:03.287Z",
+      "lastStartedAt": "2026-11-04T02:56:03.269Z",
+      "nextRun": "2026-11-04T08:40:03.192Z",
+      "isRunning": false
     },
     "predict": {
       "runCount": 0,
@@ -89,8 +89,8 @@
   },
   "config": {
     "autoStart": false,
-    "logDir": "/Users/aumpatel/Desktop/cld/.claude-flow/logs",
-    "stateFile": "/Users/aumpatel/Desktop/cld/.claude-flow/daemon-state.json",
+    "logDir": "/Users/aumpatel/Desktop/RPA/.claude-flow/logs",
+    "stateFile": "/Users/aumpatel/Desktop/RPA/.claude-flow/daemon-state.json",
     "maxConcurrent": 2,
     "workerTimeoutMs": 960000,
     "resourceThresholds": {
@@ -175,5 +175,5 @@
       }
     ]
   },
-  "savedAt": "2026-08-18T10:12:01.742Z"
+  "savedAt": "2026-11-04T03:31:05.136Z"
 }

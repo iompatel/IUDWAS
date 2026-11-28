@@ -1,0 +1,2707 @@
+{
+  "generatedAt": "2026-11-03T20:37:34.008Z",
+  "tables": [
+    {
+      "table": "approval_history",
+      "rows": 17,
+      "columns": [
+        {
+          "name": "history_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "request_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "document_requests.request_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "actor_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "action",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "stage",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "remarks",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_history_request"
+      ]
+    },
+    {
+      "table": "approval_steps",
+      "rows": 8,
+      "columns": [
+        {
+          "name": "step_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "request_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "document_requests.request_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "step_order",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "step_name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "stage",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "assigned_role",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "assigned_user_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "decision",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'PENDING'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "remarks",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "decided_by",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "decided_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [
+        [
+          "request_id",
+          "step_order"
+        ]
+      ],
+      "indexes": [
+        "idx_steps_assigned",
+        "idx_steps_request"
+      ]
+    },
+    {
+      "table": "audit_logs",
+      "rows": 115,
+      "columns": [
+        {
+          "name": "log_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "action",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "resource_type",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "resource_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "ip_address",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "user_agent",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "metadata",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_audit_logs_created",
+        "idx_audit_logs_user",
+        "idx_audit_logs_action"
+      ]
+    },
+    {
+      "table": "automation_bots",
+      "rows": 6,
+      "columns": [
+        {
+          "name": "bot_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "bot_name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "bot_type",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "is_active",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "1",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": []
+    },
+    {
+      "table": "automation_jobs",
+      "rows": 32,
+      "columns": [
+        {
+          "name": "job_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "bot_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "automation_bots.bot_id",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "name": "request_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "document_requests.request_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "document_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "documents.document_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'PENDING'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "priority",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "5",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "attempts",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "0",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "max_attempts",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "3",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "idempotency_key",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "payload",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "scheduled_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "started_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "completed_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "last_error",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_jobs_bot",
+        "idx_jobs_request",
+        "idx_jobs_status"
+      ]
+    },
+    {
+      "table": "bot_runs",
+      "rows": 44,
+      "columns": [
+        {
+          "name": "run_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "job_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "automation_jobs.job_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "execution_status",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'RUNNING'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "start_time",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "end_time",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "error_message",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "execution_duration_ms",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "logs",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_runs_job"
+      ]
+    },
+    {
+      "table": "courses",
+      "rows": 3,
+      "columns": [
+        {
+          "name": "course_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "code",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "department_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "departments.department_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "duration_years",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "4",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "is_active",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "1",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": []
+    },
+    {
+      "table": "departments",
+      "rows": 4,
+      "columns": [
+        {
+          "name": "department_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "code",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "head_user_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "parent_dept_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "departments.department_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "is_active",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "1",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": []
+    },
+    {
+      "table": "doc_categories",
+      "rows": 6,
+      "columns": [
+        {
+          "name": "category_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "code",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "color",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'#007AFF'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "is_active",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "1",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": []
+    },
+    {
+      "table": "document_requests",
+      "rows": 4,
+      "columns": [
+        {
+          "name": "request_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "request_number",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "requester_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "name": "document_type_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "document_types.type_id",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "name": "department_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "departments.department_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "purpose",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "priority",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'NORMAL'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'DRAFT'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "current_stage",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'SUBMISSION'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "assigned_to",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "due_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "submitted_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "completed_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "rejection_reason",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_requests_number",
+        "idx_requests_status",
+        "idx_requests_department",
+        "idx_requests_requester"
+      ]
+    },
+    {
+      "table": "document_shares",
+      "rows": 0,
+      "columns": [
+        {
+          "name": "document_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "documents.document_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "shared_by",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_document_shares_user"
+      ]
+    },
+    {
+      "table": "document_tags",
+      "rows": 6,
+      "columns": [
+        {
+          "name": "document_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "documents.document_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "tag_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "tags.tag_id",
+          "onDelete": "CASCADE"
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": []
+    },
+    {
+      "table": "document_templates",
+      "rows": 1,
+      "columns": [
+        {
+          "name": "template_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "code",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "document_type_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "document_types.type_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "body_template",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "is_active",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "1",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": []
+    },
+    {
+      "table": "document_types",
+      "rows": 6,
+      "columns": [
+        {
+          "name": "type_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "code",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "requires_approval",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "1",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "requires_document",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "1",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "sla_days",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "5",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "is_active",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "1",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": []
+    },
+    {
+      "table": "document_versions",
+      "rows": 3,
+      "columns": [
+        {
+          "name": "version_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "document_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "documents.document_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "version_number",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "file_path",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "file_name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "file_size",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "uploaded_by",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "name": "change_description",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'Initial version'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [
+        [
+          "document_id",
+          "version_number"
+        ]
+      ],
+      "indexes": []
+    },
+    {
+      "table": "documents",
+      "rows": 3,
+      "columns": [
+        {
+          "name": "document_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "file_path",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "file_name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "file_type",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "file_size",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "0",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "mime_type",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "uploaded_by",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "RESTRICT"
+        },
+        {
+          "name": "department_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "departments.department_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "category_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "doc_categories.category_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "ocr_text",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "is_confidential",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "0",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "1",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'active'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "expires_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "file_hash",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "verification_status",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "'PENDING'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "document_type_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "extraction_confidence",
+          "type": "REAL",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "validation_details",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "processed_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_documents_status",
+        "idx_documents_category",
+        "idx_documents_dept",
+        "idx_documents_uploader"
+      ]
+    },
+    {
+      "table": "faculty",
+      "rows": 2,
+      "columns": [
+        {
+          "name": "faculty_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": "users.user_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "employee_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "department_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "departments.department_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "designation",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'Assistant Professor'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_faculty_user"
+      ]
+    },
+    {
+      "table": "generated_documents",
+      "rows": 1,
+      "columns": [
+        {
+          "name": "generated_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "request_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "document_requests.request_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "document_number",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "file_path",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "file_name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "verification_code",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "generated_by",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "generated_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_generated_code",
+        "idx_generated_request"
+      ]
+    },
+    {
+      "table": "leave_requests",
+      "rows": 3,
+      "columns": [
+        {
+          "name": "leave_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "request_number",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "faculty_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "department_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "departments.department_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "leave_type",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'CASUAL'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "start_date",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "end_date",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "reason",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'PENDING'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "remarks",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "decided_by",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "decided_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_leave_dept",
+        "idx_leave_faculty"
+      ]
+    },
+    {
+      "table": "notifications",
+      "rows": 27,
+      "columns": [
+        {
+          "name": "notification_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "type",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'in_app'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "message",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "is_read",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "0",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "related_resource_type",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "related_resource_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "priority",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": "'NORMAL'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "sender_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "sender_name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "sender_role",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "sender_department_name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "sender_avatar_url",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "sender_signature",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_notifications_user_unread"
+      ]
+    },
+    {
+      "table": "refresh_tokens",
+      "rows": 23,
+      "columns": [
+        {
+          "name": "token_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "users.user_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "token_hash",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "expires_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "revoked_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": []
+    },
+    {
+      "table": "request_documents",
+      "rows": 4,
+      "columns": [
+        {
+          "name": "request_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "document_requests.request_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "document_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": "documents.document_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "attached_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_request_docs_doc"
+      ]
+    },
+    {
+      "table": "students",
+      "rows": 2,
+      "columns": [
+        {
+          "name": "student_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": "users.user_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "enrollment_number",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "department_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "departments.department_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "course_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "courses.course_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "semester",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "1",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "academic_year",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'2026-27'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_students_dept",
+        "idx_students_user"
+      ]
+    },
+    {
+      "table": "system_settings",
+      "rows": 4,
+      "columns": [
+        {
+          "name": "key",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": []
+    },
+    {
+      "table": "tags",
+      "rows": 6,
+      "columns": [
+        {
+          "name": "tag_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "color",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'#5856D6'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": []
+    },
+    {
+      "table": "users",
+      "rows": 7,
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "email",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "password_hash",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "full_name",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "role",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "department_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": "departments.department_id",
+          "onDelete": "SET NULL"
+        },
+        {
+          "name": "employee_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": true,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "is_active",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": true,
+          "default": "1",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "last_login",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "avatar_url",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "reset_token_hash",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "reset_token_expires",
+          "type": "INTEGER",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": [
+        "idx_users_dept",
+        "idx_users_role",
+        "idx_users_email"
+      ]
+    },
+    {
+      "table": "workflow_instances",
+      "rows": 4,
+      "columns": [
+        {
+          "name": "instance_id",
+          "type": "TEXT",
+          "pk": true,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "request_id",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": null,
+          "unique": true,
+          "fk": "document_requests.request_id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "name": "workflow_key",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'STANDARD_CERTIFICATE'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "'RUNNING'",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "current_stage",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "started_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "completed_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": false,
+          "default": null,
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "pk": false,
+          "notnull": true,
+          "default": "datetime('now')",
+          "unique": false,
+          "fk": null,
+          "onDelete": null
+        }
+      ],
+      "uniqueGroups": [],
+      "indexes": []
+    }
+  ]
+}

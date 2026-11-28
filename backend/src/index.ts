@@ -5,14 +5,14 @@
  * 
  * ROLE & PURPOSE:
  * Core bootstrap script for the IUDWAS (Intelligent University Document &
- * Workflow Automation System) Node.js/Express backend service.
+ * Automation System) Node.js/Express backend service.
  * 
  * WHAT THIS MODULE DOES:
  * 1. Initializes the SQLite 3NF relational database connection and runs
  *    automated schema migrations.
  * 2. Checks database state; if empty, automatically triggers initial seed data
- *    with roles (Super Admin, Dept Admin, Faculty, Student), mock departments,
- *    document categories, approval workflows, and audit trails.
+ *    with roles (Super Admin, Dept Admin, Faculty, Student), sample departments,
+ *    document categories, and audit trails.
  * 3. Mounts the Express application instance configured with security headers,
  *    CORS, multi-tiered rate limiters, and RESTful API routes.
  * 4. Listens on the configured HTTP port (default 3001).
@@ -26,6 +26,7 @@ import { config } from './config';
 import { logger } from './utils/logger';
 import { getDatabase, closeDatabase } from './db/database';
 import { seedDatabase } from './db/seed';
+import { ensureDefaultBots } from './automation/engine/jobQueue';
 
 // Ensure DB is initialized and schema migrated
 const db = getDatabase();
@@ -36,6 +37,9 @@ if (userCount === 0) {
   logger.info('Database empty, running initial seed...');
   seedDatabase();
 }
+
+// Bot registry records must exist before uploads or workflow events enqueue work.
+ensureDefaultBots();
 
 const app = createApp();
 

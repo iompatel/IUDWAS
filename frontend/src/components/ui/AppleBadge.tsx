@@ -16,15 +16,15 @@ export const AppleBadge: React.FC<AppleBadgeProps> = ({
   className = '',
 }) => {
   const variantStyles = {
-    blue: 'bg-apple-blue/12 text-apple-blue dark:bg-apple-blue/20 dark:text-[#409CFF] border-apple-blue/20',
-    purple: 'bg-apple-purple/12 text-apple-purple dark:bg-apple-purple/20 dark:text-[#BF6EFA] border-apple-purple/20',
-    indigo: 'bg-[#5856D6]/12 text-[#5856D6] dark:bg-[#5856D6]/20 dark:text-[#7D7AFF] border-[#5856D6]/20',
-    pink: 'bg-[#FF2D55]/12 text-[#FF2D55] dark:bg-[#FF2D55]/20 dark:text-[#FF6482] border-[#FF2D55]/20',
-    green: 'bg-apple-green/12 text-[#248A3D] dark:bg-apple-green/20 dark:text-[#30D158] border-apple-green/20',
-    orange: 'bg-apple-orange/12 text-[#C96800] dark:bg-apple-orange/20 dark:text-[#FF9F0A] border-apple-orange/20',
-    red: 'bg-apple-red/12 text-apple-red dark:bg-apple-red/20 dark:text-[#FF453A] border-apple-red/20',
-    teal: 'bg-apple-teal/12 text-[#1F8294] dark:bg-apple-teal/20 dark:text-[#64D2FF] border-apple-teal/20',
-    gray: 'bg-black/5 text-[#636366] dark:bg-white/10 dark:text-[#AEAEB2] border-black/5 dark:border-white/10',
+    blue: 'bg-apple-blue/10 text-[#0066cc] dark:bg-[#0A84FF]/18 dark:text-[#6BB6FF]',
+    purple: 'bg-apple-purple/10 text-[#8944ab] dark:bg-apple-purple/18 dark:text-[#D0A0FF]',
+    indigo: 'bg-[#5856D6]/10 text-[#4744b8] dark:bg-[#5856D6]/18 dark:text-[#A5A3FF]',
+    pink: 'bg-[#FF2D55]/10 text-[#d61b40] dark:bg-[#FF2D55]/18 dark:text-[#FF7A93]',
+    green: 'bg-apple-green/10 text-[#248A3D] dark:bg-apple-green/18 dark:text-[#5BE07C]',
+    orange: 'bg-apple-orange/10 text-[#a85a00] dark:bg-apple-orange/18 dark:text-[#FFB340]',
+    red: 'bg-apple-red/10 text-[#d70015] dark:bg-apple-red/18 dark:text-[#FF6961]',
+    teal: 'bg-apple-teal/10 text-[#0f7a8a] dark:bg-apple-teal/18 dark:text-[#6FDCEF]',
+    gray: 'bg-[color:var(--fill)] text-[color:var(--label-secondary)]',
   }[variant];
 
   const dotColors = {
@@ -40,15 +40,15 @@ export const AppleBadge: React.FC<AppleBadgeProps> = ({
   }[variant];
 
   const sizeStyles = {
-    sm: 'px-2.5 py-0.5 text-[11px] font-semibold tracking-tight',
-    md: 'px-3 py-1 text-xs font-semibold tracking-tight',
+    sm: 'px-2 py-0.5 text-[10px] font-semibold',
+    md: 'px-2.5 py-1 text-[11px] font-semibold',
   }[size];
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border select-none ${variantStyles} ${sizeStyles} ${className}`}
+      className={`inline-flex select-none items-center gap-1.5 rounded-full ${variantStyles} ${sizeStyles} ${className}`}
     >
-      {dot && <span className={`w-1.5 h-1.5 rounded-full ${dotColors} shadow-xs`} />}
+      {dot && <span className={`h-1.5 w-1.5 rounded-full ${dotColors}`} aria-hidden="true" />}
       {children}
     </span>
   );

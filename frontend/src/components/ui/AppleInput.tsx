@@ -26,13 +26,13 @@ export const AppleInput = forwardRef<HTMLInputElement, AppleInputProps>(({
   return (
     <div className="w-full space-y-1.5 text-left">
       {label && (
-        <label htmlFor={inputId} className="block text-[13px] font-semibold text-neutral-700 dark:text-neutral-300">
+        <label htmlFor={inputId} className="block text-[12px] font-semibold text-[color:var(--label-secondary)]">
           {label}
         </label>
       )}
       <div className="relative flex items-center">
         {icon && (
-          <div className="absolute left-4 text-neutral-400 dark:text-neutral-500 pointer-events-none flex items-center">
+          <div className="pointer-events-none absolute left-3.5 flex items-center text-[color:var(--label-tertiary)]">
             {icon}
           </div>
         )}
@@ -40,9 +40,11 @@ export const AppleInput = forwardRef<HTMLInputElement, AppleInputProps>(({
           ref={ref}
           id={inputId}
           type={effectiveType}
-          className={`w-full rounded-2xl bg-[#767680]/10 dark:bg-[#767680]/20 border border-black/5 dark:border-white/10 px-4 py-2.5 text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-apple-blue/40 focus:border-apple-blue transition-all ${
-            icon ? 'pl-11' : ''
-          } ${isPasswordField ? 'pr-11' : ''} ${error ? 'border-apple-red focus:border-apple-red focus:ring-apple-red/30' : ''} ${className}`}
+          className={`min-h-[44px] w-full rounded-xl border border-transparent bg-[color:var(--fill)] px-3.5 py-2.5 text-body text-[color:var(--label-primary)] placeholder:text-[color:var(--label-tertiary)] transition-colors focus:border-apple-blue/40 focus:bg-[color:var(--panel)] focus:outline-none focus:ring-4 focus:ring-apple-blue/15 ${
+            icon ? 'pl-10' : ''
+          } ${isPasswordField ? 'pr-11' : ''} ${
+            error ? 'border-apple-red/50 focus:border-apple-red focus:ring-apple-red/15' : ''
+          } ${className}`}
           {...props}
         />
         {isPasswordField && (
@@ -51,18 +53,14 @@ export const AppleInput = forwardRef<HTMLInputElement, AppleInputProps>(({
             onClick={() => setShowPassword(!showPassword)}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
             aria-pressed={showPassword}
-            className="absolute right-3.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors focus:outline-none focus:ring-2 focus:ring-apple-blue/40 p-1 rounded-full apple-press"
+            className="apple-press absolute right-2.5 flex h-8 w-8 items-center justify-center rounded-lg text-[color:var(--label-tertiary)] transition-colors hover:bg-[color:var(--fill)] hover:text-[color:var(--label-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-apple-blue/40"
           >
-            {showPassword ? (
-              <EyeOff className="w-5 h-5" />
-            ) : (
-              <Eye className="w-5 h-5" />
-            )}
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         )}
       </div>
-      {error && <p className="text-xs text-apple-red font-medium">{error}</p>}
-      {hint && !error && <p className="text-xs text-neutral-500 dark:text-neutral-400">{hint}</p>}
+      {error && <p className="text-[11px] font-medium text-[#d70015] dark:text-[#ff6961]">{error}</p>}
+      {hint && !error && <p className="text-[11px] text-[color:var(--label-tertiary)]">{hint}</p>}
     </div>
   );
 });

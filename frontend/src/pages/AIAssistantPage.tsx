@@ -8,8 +8,8 @@ import { AppleInput } from '../components/ui/AppleInput';
 import { AppleSelect } from '../components/ui/AppleSelect';
 import { AppleBadge } from '../components/ui/AppleBadge';
 import { AppleSegmentedControl } from '../components/ui/AppleSegmentedControl';
-import { LoadingSpinner } from '../components/ui/LoadingSpinner';
-import { EmptyState } from '../components/ui/EmptyState';
+import { PageHeader, SectionHeader } from '../components/ui/PageHeader';
+import { LoadingSpinner, EmptyState } from '../components/ui/LoadingSpinner';
 import {
   Bot,
   Sparkles,
@@ -83,8 +83,7 @@ export const AIAssistantPage: React.FC = () => {
         'Hello! 👋 I am your IUDWAS assistant. Ask me anything — every answer I give is grounded in the live university database: the real approval chains, the real SLAs, your actual documents and your real request statuses.\n\nTry one of the buttons below, or just type your question.',
       timestamp: new Date().toISOString(),
       suggested_actions: [
-        'How do I apply for the Course Exemption workflow?',
-        'What is the status of my requests?',
+        'What is the status of my documents?',
         'Where is my transcript?',
         'What can each role do here?',
       ],
@@ -163,7 +162,7 @@ export const AIAssistantPage: React.FC = () => {
         document_id: summarizeDocId || undefined,
       });
       setSummaryResult(res.data);
-      showToast('success', 'Summary Generated', 'Document summary created successfully.');
+      showToast('success', 'Summary Generated', 'Summary created.');
     } catch (err: any) {
       showToast('error', 'Summarizer Error', err.message);
     } finally {
@@ -188,23 +187,18 @@ export const AIAssistantPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-apple-fade-in">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-white flex items-center gap-2.5">
-            <Sparkles className="w-6 h-6 text-apple-purple" />
-            AI Intelligence & OCR Center
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            RAG-powered conversational assistant, NLP auto-summarizer, and semantic search.
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="Document intelligence"
+        title="Assistant & OCR"
+        description="Ask questions about accessible documents, summarize extracted text, and search indexed contents."
+      />
 
+      <div className="no-scrollbar overflow-x-auto pb-1">
         <AppleSegmentedControl
           options={[
-            { value: 'chat', label: 'AI Assistant' },
-            { value: 'summarizer', label: 'Auto Summarizer' },
-            { value: 'semantic_search', label: 'Semantic Search' },
+            { value: 'chat', label: 'Assistant' },
+            { value: 'summarizer', label: 'Summarizer' },
+            { value: 'semantic_search', label: 'Document search' },
           ]}
           value={activeTab}
           onChange={(v) => setActiveTab(v as any)}
@@ -213,20 +207,20 @@ export const AIAssistantPage: React.FC = () => {
 
       {/* Tab 1: AI Chatbot */}
       {activeTab === 'chat' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-14rem)]">
+        <div className="grid min-h-[620px] grid-cols-1 gap-6 lg:h-[calc(100vh-18rem)] lg:grid-cols-12">
           {/* Main Chat Area */}
           <AppleCard className="lg:col-span-8 flex flex-col justify-between p-0 overflow-hidden h-full">
             {/* Context Selector Header */}
-            <div className="p-3.5 border-b border-black/5 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.01] flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-4 border-b border-[color:var(--separator)] bg-[color:var(--fill)] p-3.5">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-apple-purple/10 text-apple-purple">
-                  <Bot className="w-5 h-5" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-apple-purple/10 text-apple-purple dark:bg-apple-purple/20 dark:text-[#D0A0FF]">
+                  <Bot className="h-[18px] w-[18px]" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-neutral-900 dark:text-white">
-                    IUDWAS University Assistant
+                  <h4 className="text-[12px] font-semibold text-[color:var(--label-primary)]">
+                    IUDWAS assistant
                   </h4>
-                  <p className="text-[10px] text-neutral-400">Grounding active on university documents</p>
+                  <p className="text-[10px] text-[color:var(--label-tertiary)]">Answers use documents you can access</p>
                 </div>
               </div>
 
@@ -234,7 +228,7 @@ export const AIAssistantPage: React.FC = () => {
                 <select
                   value={selectedDocContext}
                   onChange={(e) => setSelectedDocContext(e.target.value)}
-                  className="rounded-xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/10 dark:border-white/10 px-2.5 py-1 text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-apple-blue"
+                  className="max-w-[180px] rounded-lg border border-transparent bg-[color:var(--fill-strong)] px-2.5 py-1.5 text-[11px] text-[color:var(--label-primary)] focus:border-apple-blue/40 focus:outline-none focus:ring-4 focus:ring-apple-blue/15 sm:max-w-xs"
                 >
                   <option value="">Ground on All Documents</option>
                   {documents.map((d) => (
@@ -259,7 +253,7 @@ export const AIAssistantPage: React.FC = () => {
                     className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
                       msg.role === 'user'
                         ? 'bg-apple-blue text-white'
-                        : 'bg-gradient-to-tr from-apple-blue to-apple-purple text-white shadow-sm'
+                        : 'bg-apple-purple/10 text-apple-purple dark:bg-apple-purple/20 dark:text-[#D0A0FF]'
                     }`}
                   >
                     {msg.role === 'user' ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
@@ -269,22 +263,24 @@ export const AIAssistantPage: React.FC = () => {
                     className={`max-w-[80%] rounded-2xl p-4 text-xs sm:text-sm leading-relaxed ${
                       msg.role === 'user'
                         ? 'bg-apple-blue text-white rounded-tr-none'
-                        : 'glass-panel dark:bg-[#2C2C2E] text-neutral-800 dark:text-neutral-200 rounded-tl-none whitespace-pre-wrap'
+                        : 'border border-[color:var(--separator)] bg-[color:var(--fill)] text-[color:var(--label-primary)] rounded-tl-none whitespace-pre-wrap'
                     }`}
                   >
                     <RichText content={msg.content} />
 
                     {/* Suggested follow-up prompts */}
                     {msg.suggested_actions && (
-                      <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/10 flex flex-wrap gap-1.5">
+                      <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[color:var(--separator)] pt-2.5">
                         {msg.suggested_actions.map((act, aIdx) => (
-                          <button
+                          <AppleButton
                             key={aIdx}
+                            variant="ghost"
+                            size="sm"
+                            className="px-2.5 py-1 text-[11px] font-medium rounded-full"
                             onClick={() => handleSendMessage(act)}
-                            className="px-2.5 py-1 text-[11px] font-medium rounded-full bg-apple-blue/10 hover:bg-apple-blue/20 text-apple-blue transition-colors apple-press"
                           >
                             {act}
-                          </button>
+                          </AppleButton>
                         ))}
                       </div>
                     )}
@@ -297,7 +293,7 @@ export const AIAssistantPage: React.FC = () => {
                   <div className="w-8 h-8 rounded-full bg-apple-purple text-white flex items-center justify-center">
                     <Bot className="w-5 h-5" />
                   </div>
-                  <div className="glass-panel p-3 rounded-2xl text-xs text-neutral-500 flex items-center gap-2">
+                  <div className="flex items-center gap-2 rounded-2xl border border-[color:var(--separator)] bg-[color:var(--fill)] p-3 text-[12px] text-[color:var(--label-secondary)]">
                     <span className="w-2 h-2 rounded-full bg-apple-purple animate-ping" />
                     <span>Analyzing university documents and policies...</span>
                   </div>
@@ -307,7 +303,7 @@ export const AIAssistantPage: React.FC = () => {
             </div>
 
             {/* Input Bar */}
-            <div className="p-4 border-t border-black/5 dark:border-white/10 bg-black/[0.01] dark:bg-white/[0.01]">
+            <div className="border-t border-[color:var(--separator)] bg-[color:var(--fill)] p-4">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -319,8 +315,8 @@ export const AIAssistantPage: React.FC = () => {
                   type="text"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Ask a question about documents, policies, or workflows..."
-                  className="flex-1 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] border border-black/10 dark:border-white/10 px-4 py-2.5 text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-apple-blue/30 focus:border-apple-blue"
+                  placeholder="Ask a question about documents, policies, or OCR..."
+                  className="min-h-[42px] flex-1 rounded-xl border border-transparent bg-[color:var(--panel)] px-3.5 py-2.5 text-body text-[color:var(--label-primary)] placeholder:text-[color:var(--label-tertiary)] focus:border-apple-blue/40 focus:outline-none focus:ring-4 focus:ring-apple-blue/15"
                 />
                 <AppleButton
                   type="submit"
@@ -338,11 +334,11 @@ export const AIAssistantPage: React.FC = () => {
           {/* Right 4 Columns: Guidelines & Capabilities */}
           <div className="lg:col-span-4 space-y-4">
             <AppleCard className="space-y-3 p-5">
-              <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-2">
+              <h3 className="flex items-center gap-2 text-[13px] font-semibold text-[color:var(--label-primary)]">
                 <BookOpen className="w-5 h-5 text-apple-blue" />
                 Assistant Capabilities
               </h3>
-              <ul className="text-xs text-neutral-600 dark:text-neutral-300 space-y-2 leading-relaxed">
+              <ul className="space-y-2 text-[11px] leading-relaxed text-[color:var(--label-secondary)]">
                 <li className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-apple-green flex-shrink-0 mt-0.5" />
                   <span><strong>Grounded in University DB:</strong> Answers questions using uploaded transcripts, research grants, and syllabus files.</span>
@@ -359,7 +355,7 @@ export const AIAssistantPage: React.FC = () => {
             </AppleCard>
 
             <AppleCard className="p-5 space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+              <h4 className="eyebrow text-[color:var(--label-tertiary)]">
                 Suggested Prompts
               </h4>
               <div className="space-y-1.5">
@@ -369,14 +365,18 @@ export const AIAssistantPage: React.FC = () => {
                   'What is the status of my requests?',
                   'How does OCR text extraction work here?',
                 ].map((prompt, pIdx) => (
-                  <button
+                  <AppleButton
                     key={pIdx}
+                    variant="ghost"
+                    size="sm"
+                    className="w-full text-left"
                     onClick={() => handleSendMessage(prompt)}
-                    className="w-full text-left p-2.5 rounded-xl bg-black/[0.02] dark:bg-white/[0.03] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-xs text-neutral-700 dark:text-neutral-300 transition-colors apple-press flex items-center justify-between"
                   >
-                    <span className="truncate">{prompt}</span>
-                    <ArrowRight className="w-4 h-4 text-neutral-400 flex-shrink-0" />
-                  </button>
+                    <span className="flex items-center justify-between w-full">
+                      <span className="truncate">{prompt}</span>
+                      <ArrowRight className="w-4 h-4 text-neutral-400 flex-shrink-0" />
+                    </span>
+                  </AppleButton>
                 ))}
               </div>
             </AppleCard>
@@ -388,11 +388,11 @@ export const AIAssistantPage: React.FC = () => {
       {activeTab === 'summarizer' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <AppleCard className="space-y-4 p-6">
-            <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
+            <h3 className="flex items-center gap-2 text-headline text-[color:var(--label-primary)]">
               <Zap className="w-5 h-5 text-apple-orange" />
               Generate Executive Summary
             </h3>
-            <p className="text-xs text-neutral-500">
+            <p className="text-[12px] leading-relaxed text-[color:var(--label-secondary)]">
               Select an uploaded document or paste custom text to generate structured key points and reading time metrics.
             </p>
 
@@ -410,7 +410,7 @@ export const AIAssistantPage: React.FC = () => {
             </AppleSelect>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+              <label className="block text-[12px] font-semibold text-[color:var(--label-secondary)]">
                 Or Paste Document Content
               </label>
               <textarea
@@ -418,7 +418,7 @@ export const AIAssistantPage: React.FC = () => {
                 value={summarizeText}
                 onChange={(e) => setSummarizeText(e.target.value)}
                 placeholder="Paste university text, research abstracts, or transcript syllabus here..."
-                className="w-full rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] border border-black/10 dark:border-white/10 p-3.5 text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-apple-blue/30 focus:border-apple-blue"
+                className="w-full rounded-xl border border-transparent bg-[color:var(--fill)] p-3.5 text-[12px] text-[color:var(--label-primary)] placeholder:text-[color:var(--label-tertiary)] focus:border-apple-blue/40 focus:bg-[color:var(--panel)] focus:outline-none focus:ring-4 focus:ring-apple-blue/15"
               />
             </div>
 
@@ -434,12 +434,10 @@ export const AIAssistantPage: React.FC = () => {
           </AppleCard>
 
           {/* Summary Output */}
-          <AppleCard className="p-6 flex flex-col justify-between space-y-4">
+            <AppleCard className="flex flex-col justify-between space-y-4 p-6">
             <div>
-              <div className="flex items-center justify-between border-b border-black/5 dark:border-white/10 pb-3">
-                <h3 className="text-base font-bold text-neutral-900 dark:text-white">
-                  Executive Briefing
-                </h3>
+              <div className="flex items-center justify-between border-b border-[color:var(--separator)] pb-3">
+                <h3 className="text-headline text-[color:var(--label-primary)]">Executive briefing</h3>
                 {summaryResult && !!summaryResult.summary && (
                   <AppleBadge variant="green" size="sm">
                     {summaryResult.reading_time_seconds}s Reading Time
@@ -449,16 +447,16 @@ export const AIAssistantPage: React.FC = () => {
 
               {summaryResult && !(summaryResult.summary_status === 'unavailable' || !summaryResult.summary) ? (
                 <div className="mt-4 space-y-4">
-                  <div className="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03] border border-black/5 dark:border-white/5 text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap leading-relaxed">
+                  <div className="whitespace-pre-wrap rounded-xl border border-[color:var(--separator)] bg-[color:var(--fill)] p-4 text-[12px] leading-relaxed text-[color:var(--label-primary)] sm:text-body">
                     {summaryResult.summary}
                   </div>
 
                   {summaryResult.key_points && summaryResult.key_points.length > 0 && (
                     <div className="space-y-2">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                        Key Institutional Takeaways
+                      <h4 className="eyebrow text-[color:var(--label-tertiary)]">
+                        Key points
                       </h4>
-                      <ul className="space-y-1.5 text-xs text-neutral-700 dark:text-neutral-300">
+                      <ul className="space-y-1.5 text-[12px] text-[color:var(--label-secondary)]">
                         {summaryResult.key_points.map((pt: string, idx: number) => (
                           <li key={idx} className="flex items-start gap-2">
                             <span className="w-1.5 h-1.5 rounded-full bg-apple-blue mt-1.5 flex-shrink-0" />
@@ -474,7 +472,7 @@ export const AIAssistantPage: React.FC = () => {
                   {summaryResult.message || 'No OCR text is available to summarize yet.'}
                 </div>
               ) : (
-                <div className="py-20 text-center text-xs text-neutral-400">
+                <div className="py-20 text-center text-[12px] text-[color:var(--label-tertiary)]">
                   Select a document on the left and click Run AI Summarization to view results.
                 </div>
               )}
@@ -483,7 +481,7 @@ export const AIAssistantPage: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 3: Semantic Smart Search */}
+      {/* Tab 3: Semantic Search */}
       {activeTab === 'semantic_search' && (
         <div className="space-y-4">
           <AppleCard className="p-6">
@@ -501,30 +499,30 @@ export const AIAssistantPage: React.FC = () => {
           </AppleCard>
 
           {searching ? (
-            <LoadingSpinner message="Querying vector embeddings & OCR database..." />
+            <LoadingSpinner message="Searching indexed document text..." />
           ) : searchResults.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {searchResults.map((item) => (
                 <AppleCard key={item.document_id} className="p-5 space-y-3">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h4 className="text-sm font-bold text-neutral-900 dark:text-white">
+                      <h4 className="text-[13px] font-semibold text-[color:var(--label-primary)]">
                         {item.title}
                       </h4>
-                      <p className="text-xs text-neutral-400 mt-0.5">{item.category_name || 'Academic Record'} · {item.department_name}</p>
+                      <p className="mt-0.5 text-[11px] text-[color:var(--label-tertiary)]">{item.category_name || 'Academic record'} · {item.department_name}</p>
                     </div>
                     <AppleBadge variant="teal" size="sm">
                       {(item.relevance_score * 100).toFixed(0)}% Match
                     </AppleBadge>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.03] font-mono text-xs text-neutral-700 dark:text-neutral-300">
+                  <div className="rounded-xl bg-[color:var(--fill)] p-3 font-mono text-[11px] leading-relaxed text-[color:var(--label-secondary)]">
                     {item.snippet}
                   </div>
 
                   <div className="pt-2 flex justify-end">
                     <AppleButton
-                      variant="glass"
+                      variant="secondary"
                       size="sm"
                       icon={<Download className="w-4 h-4" />}
                       loading={downloadingSearchDocId === item.document_id}

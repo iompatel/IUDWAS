@@ -10,8 +10,8 @@
  * 
  * WHAT THIS MODULE DOES:
  * 1. `apiRequest<T>()`:
- *    - Automatically injects `Authorization: Bearer <token>` from localStorage.
- *    - Handles multipart FormData vs application/json headers seamlessly.
+ *    - Uses secure HttpOnly session cookies (`credentials: include`).
+ *    - Handles multipart FormData vs application/json headers.
  *    - Intercepts 401 Token Expired errors and coordinates non-blocking token
  *      refresh subscriber queues before replaying original failed requests.
  * 2. API Domain Namespaces:
@@ -19,13 +19,11 @@
  *    - `api.users`: Admin user list, creation, editing, password reset, deactivation.
  *    - `api.departments`: Department listing, CRUD, chair assignment.
  *    - `api.documents`: Document uploads, version control, soft deletes, sharing.
- *    - `api.workflows`: Workflow template definitions and step builders.
- *    - `api.workflowInstances`: Workflow execution, approvals, rejections, delegations.
  *    - `api.categories` & `api.tags`: Document classification taxonomies.
  *    - `api.notifications`: Real-time notices and digitally signed announcements.
- *    - `api.audit`: Compliance logs and IP telemetry.
+ *    - `api.audit`: Compliance logs and IP access records.
  *    - `api.analytics`: Administrative KPI statistics and user workspace metrics.
- *    - `api.system`: Real-time health benchmarks and institutional settings.
+ *    - `api.system`: Health checks and system settings.
  *    - `api.ai`: OCR extraction, document classifier, summarizer, semantic search, chat.
  * ============================================================================
  */
@@ -46,7 +44,11 @@ const qs = (params: any = {}): string => {
 };
 
 
-import { ApiResponse, User, Department, DocumentItem, DocumentVersion, DocCategory, Tag, WorkflowTemplate, WorkflowInstance, NotificationItem, AuditLogItem } from '../types';
+import {
+  ApiResponse, User, Department, DocumentItem, DocumentVersion, DocCategory, Tag,
+  NotificationItem, AuditLogItem, DocumentTypeDefinition, DocumentRequest,
+  AutomationBot, AutomationJob, BotRun, StudentProfile, FacultyProfile, LeaveRequest,
+} from '../types';
 
 const API_BASE = '/api/v1';
 
@@ -69,6 +71,46 @@ let isRefreshing = false;
 // or `null` when the refresh fails so waiters can reject instead of hanging.
 let refreshSubscribers: ((token: string | null) => void)[] = [];
 
+/**
+ * Reason the last refresh attempt failed. Distinguishes a genuinely expired
+ * session (401/403 from /auth/refresh) from a transient failure such as rate
+ * limiting (429), a server error (5xx), or a network drop. A transient failure
+ * must NEVER log the user out or trigger a redirect — that was the source of
+ * the login-page reload loop.
+ */
+let refreshFailureReason: 'expired' | 'transient' = 'transient';
+
+/** Broadcast when the server confirms the session is genuinely dead. */
+export const SESSION_EXPIRED_EVENT = 'iudwas:session-expired';
+
+/** Auth endpoints must never trigger the refresh flow (they are the flow). */
+const AUTH_ENDPOINTS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/refresh',
+  '/auth/logout',
+];
+const isAuthEndpoint = (endpoint: string): boolean =>
+  AUTH_ENDPOINTS.some((path) => endpoint.includes(path));
+
+/** Public pages where there is no session to protect or refresh. */
+const isPublicAuthPage = (): boolean =>
+  ['/login', '/register', '/forgot-password', '/reset-password'].includes(
+    window.location.pathname
+  );
+
+/**
+ * Clear local session state without reloading the document. React routing
+ * (ProtectedRoute in App.tsx) reacts to the cleared user and performs a
+ * client-side navigation, so the page is never re-mounted in a loop.
+ */
+function notifySessionExpired(): void {
+  localStorage.removeItem('iudwas_user');
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+}
+
 function subscribeTokenRefresh(cb: (token: string | null) => void) {
   refreshSubscribers.push(cb);
 }
@@ -82,14 +124,9 @@ export async function apiRequest<T = any>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<{ data: T; meta?: any }> {
-  const token = localStorage.getItem('iudwas_token');
   const headers: Record<string, string> = {
     ...(options.headers as Record<string, string> || {}),
   };
-
-  if (token && !headers['Authorization']) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
 
   if (!(options.body instanceof FormData) && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
@@ -98,31 +135,32 @@ export async function apiRequest<T = any>(
   const url = `${API_BASE}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
 
   try {
-    let response = await fetch(url, { ...options, headers });
+    let response = await fetch(url, { ...options, headers, credentials: 'include' });
 
-    // Handle 401 & Token Refresh
-    if (response.status === 401 && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/refresh')) {
-      const refreshToken = localStorage.getItem('iudwas_refresh_token');
-      if (refreshToken) {
+    // Handle 401 & Token Refresh. Auth endpoints never enter this flow —
+    // a 401 from login/register/password-reset is a normal credential error.
+    if (response.status === 401 && !isAuthEndpoint(endpoint)) {
+      {
         if (!isRefreshing) {
           // This request initiates the refresh cycle.
           isRefreshing = true;
           let newToken: string | null = null;
+          let refreshStatus = 0;
           try {
             const refreshRes = await fetch(`${API_BASE}/auth/refresh`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ refreshToken }),
+              credentials: 'include',
+              body: JSON.stringify({}),
             });
+            refreshStatus = refreshRes.status;
             const refreshJson: ApiResponse<{ accessToken: string; refreshToken: string }> =
               await refreshRes.json().catch(() => null as any);
-            if (refreshJson && refreshJson.success && refreshJson.data) {
-              localStorage.setItem('iudwas_token', refreshJson.data.accessToken);
-              localStorage.setItem('iudwas_refresh_token', refreshJson.data.refreshToken);
-              newToken = refreshJson.data.accessToken;
+            if (refreshRes.ok && refreshJson && refreshJson.success && refreshJson.data) {
+              newToken = refreshJson.data.accessToken || 'cookie-session';
             }
           } catch {
-            newToken = null;
+            // Network failure — treated as transient below.
           } finally {
             isRefreshing = false;
           }
@@ -132,17 +170,25 @@ export async function apiRequest<T = any>(
             // (falling through to the normal request below would leave the
             // initiator subscribed to an already-empty queue, hanging forever).
             onRefreshed(newToken);
-            headers['Authorization'] = `Bearer ${newToken}`;
-            response = await fetch(url, { ...options, headers });
-          } else {
-            // Refresh failed: release all queue waiters with null so they reject
-            // instead of hanging, then force re-login for the initiator.
+            response = await fetch(url, { ...options, headers, credentials: 'include' });
+          } else if (refreshStatus === 401 || refreshStatus === 403) {
+            // The server explicitly rejected the refresh cookie: the session
+            // is genuinely expired. Clear state via a React-friendly event —
+            // never reload the page (that caused the /login reload loop).
+            refreshFailureReason = 'expired';
             onRefreshed(null);
-            localStorage.removeItem('iudwas_token');
-            localStorage.removeItem('iudwas_refresh_token');
-            localStorage.removeItem('iudwas_user');
-            window.location.href = '/login';
+            notifySessionExpired();
             throw new ApiError('Session expired. Please log in again.', 'SESSION_EXPIRED', 401);
+          } else {
+            // Transient failure (429 rate limit, 5xx, offline). Keep the
+            // cached session intact; the caller can retry in a moment.
+            refreshFailureReason = 'transient';
+            onRefreshed(null);
+            throw new ApiError(
+              'Could not verify your session right now. Please retry in a moment.',
+              'SESSION_REFRESH_UNAVAILABLE',
+              refreshStatus || 0
+            );
           }
         } else {
           // Another request is already refreshing; wait, then replay this one.
@@ -150,11 +196,18 @@ export async function apiRequest<T = any>(
             subscribeTokenRefresh(async (newToken) => {
               try {
                 if (!newToken) {
-                  reject(new ApiError('Session expired. Please log in again.', 'SESSION_EXPIRED', 401));
+                  reject(
+                    refreshFailureReason === 'expired'
+                      ? new ApiError('Session expired. Please log in again.', 'SESSION_EXPIRED', 401)
+                      : new ApiError(
+                          'Could not verify your session right now. Please retry in a moment.',
+                          'SESSION_REFRESH_UNAVAILABLE',
+                          0
+                        )
+                  );
                   return;
                 }
-                headers['Authorization'] = `Bearer ${newToken}`;
-                const retryRes = await fetch(url, { ...options, headers });
+                const retryRes = await fetch(url, { ...options, headers, credentials: 'include' });
                 const retryJson: ApiResponse<T> = await retryRes.json();
                 if (!retryJson.success) {
                   reject(new ApiError(retryJson.error?.message || 'Request failed', retryJson.error?.code, retryJson.error?.statusCode));
@@ -196,10 +249,9 @@ export async function downloadWithAuth(
   endpoint: string,
   filename: string
 ): Promise<void> {
-  const token = localStorage.getItem('iudwas_token');
   const url = `${API_BASE}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
   const res = await fetch(url, {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    credentials: 'include',
   });
 
   if (!res.ok) {
@@ -230,12 +282,12 @@ export const api = {
   // Auth
   auth: {
     login: (credentials: { email: string; password: string }) =>
-      apiRequest<{ user: User; accessToken: string; refreshToken: string }>('/auth/login', {
+      apiRequest<{ user: User; accessToken?: string; refreshToken?: string }>('/auth/login', {
         method: 'POST',
         body: JSON.stringify(credentials),
       }),
     register: (data: { email: string; password: string; full_name: string; role?: string; department_id?: string; employee_id?: string }) =>
-      apiRequest<{ user: User; accessToken: string; refreshToken: string }>('/auth/register', {
+      apiRequest<{ user: User; accessToken?: string; refreshToken?: string }>('/auth/register', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
@@ -315,6 +367,7 @@ export const api = {
 
   // Departments CRUD
   departments: {
+    publicList: () => apiRequest<Department[]>('/departments/public'),
     list: () => apiRequest<Department[]>('/departments'),
     get: (id: string) => apiRequest<Department>(`/departments/${id}`),
     create: (data: any) =>
@@ -381,32 +434,6 @@ export const api = {
     delete: (id: string) => apiRequest(`/tags/${id}`, { method: 'DELETE' }),
   },
 
-  // Workflows Templates & Instances
-  workflows: {
-    list: (department_id?: string) => apiRequest<WorkflowTemplate[]>(`/workflows${department_id ? `?department_id=${department_id}` : ''}`),
-    get: (id: string) => apiRequest<WorkflowTemplate>(`/workflows/${id}`),
-    create: (data: any) => apiRequest<WorkflowTemplate>('/workflows', { method: 'POST', body: JSON.stringify(data) }),
-    update: (id: string, data: any) => apiRequest<WorkflowTemplate>(`/workflows/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-    duplicate: (id: string) => apiRequest<WorkflowTemplate>(`/workflows/${id}/duplicate`, { method: 'POST' }),
-    delete: (id: string) => apiRequest(`/workflows/${id}`, { method: 'DELETE' }),
-  },
-  workflowInstances: {
-    start: (data: { workflow_id: string; document_id: string; comments?: string }) =>
-      apiRequest<WorkflowInstance>('/workflow-instances', { method: 'POST', body: JSON.stringify(data) }),
-    list: (params: { page?: number; limit?: number; status?: string; workflow_id?: string; scope?: string } = {}) => {
-      const q = qs(params);
-      return apiRequest<WorkflowInstance[]>(`/workflow-instances?${q}`);
-    },
-    getPending: () => apiRequest<WorkflowInstance[]>('/workflow-instances/pending'),
-    get: (id: string) => apiRequest<WorkflowInstance>(`/workflow-instances/${id}`),
-    approve: (id: string, comments?: string) =>
-      apiRequest<WorkflowInstance>(`/workflow-instances/${id}/approve`, { method: 'POST', body: JSON.stringify({ comments }) }),
-    reject: (id: string, comments: string) =>
-      apiRequest<WorkflowInstance>(`/workflow-instances/${id}/reject`, { method: 'POST', body: JSON.stringify({ comments }) }),
-    delegate: (id: string, delegate_user_id: string, comments?: string) =>
-      apiRequest(`/workflow-instances/${id}/delegate`, { method: 'POST', body: JSON.stringify({ delegate_user_id, comments }) }),
-  },
-
   // Notifications
   notifications: {
     list: (params: { page?: number; limit?: number; unread?: boolean } = {}) => {
@@ -456,12 +483,14 @@ export const api = {
     get: (id: string) => apiRequest<AuditLogItem>(`/audit/${id}`),
   },
 
-  // System & Telemetry
+  // System Health & Settings
   system: {
     health: () => apiRequest<any>('/system/health'),
     getSettings: () => apiRequest<{ settings: Record<string, string>; raw: any[] }>('/system/settings'),
     updateSettings: (settings: Record<string, string>) =>
       apiRequest('/system/settings', { method: 'PUT', body: JSON.stringify({ settings }) }),
+    backups: () => apiRequest<Array<{ filename: string; size: number; created_at: string }>>('/system/backups'),
+    createBackup: () => apiRequest<{ filename: string; size: number; created_at: string }>('/system/backups', { method: 'POST' }),
   },
 
   // AI & OCR
@@ -477,5 +506,96 @@ export const api = {
       apiRequest<any>('/ai/chatbot', { method: 'POST', body: JSON.stringify(data) }),
     extractFields: (data: { text?: string; document_id?: string }) =>
       apiRequest<any>('/ai/extract-fields', { method: 'POST', body: JSON.stringify(data) }),
+  },
+
+  requests: {
+    types: () => apiRequest<DocumentTypeDefinition[]>('/requests/types'),
+    list: (params: { page?: number; limit?: number; status?: string; search?: string } = {}) =>
+      apiRequest<DocumentRequest[]>(`/requests?${qs(params)}`),
+    get: (id: string) => apiRequest<DocumentRequest>(`/requests/${id}`),
+    create: (data: { document_type_id: string; title: string; purpose?: string; priority?: string; document_ids: string[] }) =>
+      apiRequest<DocumentRequest>('/requests', { method: 'POST', body: JSON.stringify(data) }),
+    history: (id: string) => apiRequest<{ request_id: string; request_number: string; steps: any[]; history: any[] }>(`/requests/${id}/history`),
+    resubmit: (id: string, data: { document_ids: string[]; remarks: string }) =>
+      apiRequest<DocumentRequest>(`/requests/${id}/resubmit`, { method: 'POST', body: JSON.stringify(data) }),
+  },
+
+  workflows: {
+    get: (id: string) => apiRequest<DocumentRequest>(`/workflows/${id}`),
+    verify: (id: string, data: { remarks: string; faculty_user_id?: string | null }) =>
+      apiRequest<DocumentRequest>(`/workflows/${id}/verify`, { method: 'POST', body: JSON.stringify(data) }),
+    assign: (id: string, faculty_user_id: string) =>
+      apiRequest<DocumentRequest>(`/workflows/${id}/assign`, { method: 'POST', body: JSON.stringify({ faculty_user_id }) }),
+    approve: (id: string, remarks: string) =>
+      apiRequest<DocumentRequest>(`/workflows/${id}/approve`, { method: 'POST', body: JSON.stringify({ remarks }) }),
+    reject: (id: string, remarks: string) =>
+      apiRequest<DocumentRequest>(`/workflows/${id}/reject`, { method: 'POST', body: JSON.stringify({ remarks }) }),
+    archive: (id: string) => apiRequest<{ job_id: string; message: string }>(`/workflows/${id}/archive`, { method: 'POST' }),
+    pending: () => apiRequest<DocumentRequest[]>('/approvals/pending'),
+  },
+
+  student: {
+    dashboard: () => apiRequest<any>('/student/dashboard'),
+    profile: () => apiRequest<StudentProfile>('/student/profile'),
+    updateProfile: (data: { semester?: number; academic_year?: string }) =>
+      apiRequest<StudentProfile>('/student/profile', { method: 'PUT', body: JSON.stringify(data) }),
+  },
+
+  department: {
+    dashboard: () => apiRequest<any>('/department/dashboard'),
+    leaveRequests: () => apiRequest<LeaveRequest[]>('/department/leave-requests'),
+    decideLeave: (id: string, data: { decision: 'APPROVED' | 'REJECTED'; remarks: string }) =>
+      apiRequest<LeaveRequest>(`/department/leave-requests/${id}/decision`, { method: 'POST', body: JSON.stringify(data) }),
+  },
+
+  faculty: {
+    dashboard: () => apiRequest<any>('/faculty/dashboard'),
+    leaveRequests: () => apiRequest<LeaveRequest[]>('/faculty/leave-requests'),
+    createLeave: (data: { leave_type: string; start_date: string; end_date: string; reason: string }) =>
+      apiRequest<LeaveRequest>('/faculty/leave-requests', { method: 'POST', body: JSON.stringify(data) }),
+  },
+
+  automation: {
+    dashboard: () => apiRequest<{ job_counts: any[]; bots: AutomationBot[]; recent_jobs: AutomationJob[] }>('/automation/dashboard'),
+    bots: () => apiRequest<AutomationBot[]>('/automation/bots'),
+    updateBot: (id: string, data: Partial<Pick<AutomationBot, 'bot_name' | 'description' | 'is_active'>>) =>
+      apiRequest<AutomationBot>(`/automation/bots/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    runBot: (id: string, data: { request_id?: string; document_id?: string; payload?: Record<string, any>; priority?: number }) =>
+      apiRequest<{ job_id: string; message: string }>(`/automation/bots/${id}/run`, { method: 'POST', body: JSON.stringify(data) }),
+    jobs: (params: { page?: number; limit?: number; status?: string; bot_type?: string } = {}) =>
+      apiRequest<AutomationJob[]>(`/automation/jobs?${qs(params)}`),
+    job: (id: string) => apiRequest<AutomationJob>(`/automation/jobs/${id}`),
+    retry: (id: string) => apiRequest<{ job_id: string; status: string }>(`/automation/jobs/${id}/retry`, { method: 'POST' }),
+    runs: () => apiRequest<BotRun[]>('/automation/runs'),
+    recover: () => apiRequest<{ recovered_jobs: number }>('/automation/recover', { method: 'POST' }),
+  },
+
+  certificates: {
+    getForRequest: (requestId: string) => apiRequest<any>(`/certificates/request/${requestId}`),
+    download: (generatedId: string, filename: string) => downloadWithAuth(`/certificates/${generatedId}/download`, filename),
+  },
+
+  academic: {
+    courses: () => apiRequest<any[]>('/academic/courses'),
+    createCourse: (data: any) => apiRequest<any>('/academic/courses', { method: 'POST', body: JSON.stringify(data) }),
+    updateCourse: (id: string, data: any) => apiRequest<any>(`/academic/courses/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    students: () => apiRequest<StudentProfile[]>('/academic/students'),
+    saveStudentProfile: (userId: string, data: any) => apiRequest<any>(`/academic/students/${userId}/profile`, { method: 'PUT', body: JSON.stringify(data) }),
+    faculty: () => apiRequest<FacultyProfile[]>('/academic/faculty'),
+    saveFacultyProfile: (userId: string, data: any) => apiRequest<any>(`/academic/faculty/${userId}/profile`, { method: 'PUT', body: JSON.stringify(data) }),
+    documentTypes: () => apiRequest<DocumentTypeDefinition[]>('/academic/document-types'),
+    createDocumentType: (data: any) => apiRequest<DocumentTypeDefinition>('/academic/document-types', { method: 'POST', body: JSON.stringify(data) }),
+    updateDocumentType: (id: string, data: any) => apiRequest<DocumentTypeDefinition>(`/academic/document-types/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    templates: () => apiRequest<any[]>('/academic/templates'),
+    createTemplate: (data: any) => apiRequest<any>('/academic/templates', { method: 'POST', body: JSON.stringify(data) }),
+    updateTemplate: (id: string, data: any) => apiRequest<any>(`/academic/templates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  },
+
+  reports: {
+    overview: () => apiRequest<any>('/reports/overview'),
+    documents: () => apiRequest<any[]>('/reports/documents'),
+    workflows: () => apiRequest<any[]>('/reports/workflows'),
+    automation: () => apiRequest<any[]>('/reports/automation'),
+    departments: () => apiRequest<any[]>('/reports/departments'),
   },
 };

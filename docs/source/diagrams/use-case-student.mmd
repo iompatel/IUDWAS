@@ -1,0 +1,21 @@
+flowchart LR
+  Student@{ shape: person, label: "Student" }
+  subgraph SYS["IU-DWAS Platform"]
+    direction TB
+    UC1([Register / sign in])
+    UC2([Manage academic profile])
+    UC3([Submit service request])
+    UC4([Upload supporting document])
+    UC5([Track application status])
+    UC6([Download signed certificate])
+    UC7([Manage personal documents])
+    UC8([Verify certificate reference])
+  end
+  Student --> UC1
+  Student --> UC2
+  Student --> UC3
+  Student --> UC5
+  Student --> UC6
+  Student --> UC7
+  Student --> UC8
+  UC3 -.->|include| UC4

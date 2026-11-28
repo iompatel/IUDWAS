@@ -42,6 +42,25 @@ import { sendSuccess, sendError } from '../utils/response';
 import { recordAuditLog } from '../middleware/audit.middleware';
 import { UserRole } from '../types';
 import { rateLimitStore } from '../middleware/rate-limit.middleware';
+import { config } from '../config';
+
+const refreshHash = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
+
+function setSessionCookies(res: Response, accessToken: string, refreshToken: string): void {
+  const common = {
+    httpOnly: true,
+    secure: config.nodeEnv === 'production',
+    sameSite: 'lax' as const,
+  };
+  res.cookie('iudwas_access', accessToken, { ...common, maxAge: 60 * 60 * 1000, path: '/' });
+  res.cookie('iudwas_refresh', refreshToken, { ...common, maxAge: 7 * 24 * 60 * 60 * 1000, path: '/api' });
+}
+
+function clearSessionCookies(res: Response): void {
+  const common = { httpOnly: true, secure: config.nodeEnv === 'production', sameSite: 'lax' as const };
+  res.clearCookie('iudwas_access', { ...common, path: '/' });
+  res.clearCookie('iudwas_refresh', { ...common, path: '/api' });
+}
 
 export class AuthController {
   static async register(req: Request, res: Response): Promise<void> {
@@ -58,13 +77,22 @@ export class AuthController {
         return;
       }
 
-      const validRoles: UserRole[] = ['SUPER_ADMIN', 'DEPT_ADMIN', 'FACULTY', 'STUDENT'];
-      if (!validRoles.includes(role)) {
-        sendError(res, 'INVALID_ROLE', `Role must be one of: ${validRoles.join(', ')}`, 400);
+      // Public self-registration can never grant privileged roles. Faculty and
+      // administrators are provisioned only through protected admin endpoints.
+      if (role !== 'STUDENT') {
+        sendError(res, 'INVALID_PUBLIC_ROLE', 'Public registration is available only for student accounts', 403);
         return;
       }
 
       const db = getDatabase();
+
+      if (department_id) {
+        const department = db.prepare('SELECT department_id FROM departments WHERE department_id = ? AND is_active = 1').get(department_id);
+        if (!department) {
+          sendError(res, 'INVALID_DEPARTMENT', 'Selected department is unavailable', 400);
+          return;
+        }
+      }
 
       // Check existing email
       const existing = db.prepare('SELECT user_id FROM users WHERE email = ?').get(email.toLowerCase());
@@ -76,10 +104,19 @@ export class AuthController {
       const userId = uuidv4();
       const passwordHash = bcrypt.hashSync(password, 10);
 
-      db.prepare(`
-        INSERT INTO users (user_id, email, password_hash, full_name, role, department_id, employee_id, is_active, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, 1, datetime('now'), datetime('now'))
-      `).run(userId, email.toLowerCase(), passwordHash, full_name, role, department_id || null, employee_id || null);
+      const registerTx = db.transaction(() => {
+        db.prepare(`
+          INSERT INTO users (user_id, email, password_hash, full_name, role, department_id, employee_id, is_active, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, 1, datetime('now'), datetime('now'))
+        `).run(userId, email.toLowerCase(), passwordHash, full_name, role, department_id || null, employee_id || null);
+        if (employee_id) {
+          db.prepare(`
+            INSERT INTO students (student_id, user_id, enrollment_number, department_id, semester, academic_year)
+            VALUES (?, ?, ?, ?, 1, ?)
+          `).run(uuidv4(), userId, employee_id.toUpperCase(), department_id || null, `${new Date().getFullYear()}-${String((new Date().getFullYear() + 1) % 100).padStart(2, '0')}`);
+        }
+      });
+      registerTx();
 
       recordAuditLog(userId, 'USER_REGISTER', 'USER', userId, req.ip, req.headers['user-agent'] as string, { email, role });
 
@@ -104,7 +141,9 @@ export class AuthController {
       db.prepare(`
         INSERT INTO refresh_tokens (token_id, user_id, token_hash, expires_at, created_at)
         VALUES (?, ?, ?, datetime('now', '+7 days'), datetime('now'))
-      `).run(tokenId, userId, refreshToken);
+      `).run(tokenId, userId, refreshHash(refreshToken));
+
+      setSessionCookies(res, accessToken, refreshToken);
 
       sendSuccess(res, {
         user: {
@@ -117,7 +156,7 @@ export class AuthController {
           is_active: true,
         },
         accessToken,
-        refreshToken,
+        ...(config.nodeEnv === 'production' ? {} : { refreshToken }),
       }, undefined, 201);
     } catch (err: any) {
       sendError(res, 'REGISTER_ERROR', err.message, 500);
@@ -188,7 +227,9 @@ export class AuthController {
       db.prepare(`
         INSERT INTO refresh_tokens (token_id, user_id, token_hash, expires_at, created_at)
         VALUES (?, ?, ?, datetime('now', '+7 days'), datetime('now'))
-      `).run(tokenId, user.user_id, refreshToken);
+      `).run(tokenId, user.user_id, refreshHash(refreshToken));
+
+      setSessionCookies(res, accessToken, refreshToken);
 
       recordAuditLog(user.user_id, 'LOGIN_SUCCESS', 'USER', user.user_id, req.ip, req.headers['user-agent'] as string);
 
@@ -206,7 +247,7 @@ export class AuthController {
           last_login: user.last_login,
         },
         accessToken,
-        refreshToken,
+        ...(config.nodeEnv === 'production' ? {} : { refreshToken }),
       });
     } catch (err: any) {
       sendError(res, 'LOGIN_ERROR', err.message, 500);
@@ -215,7 +256,7 @@ export class AuthController {
 
   static async refresh(req: Request, res: Response): Promise<void> {
     try {
-      const { refreshToken } = req.body;
+      const refreshToken = req.body.refreshToken || req.cookies?.iudwas_refresh;
       if (!refreshToken) {
         sendError(res, 'TOKEN_MISSING', 'Refresh token is required', 400);
         return;
@@ -228,7 +269,7 @@ export class AuthController {
       const tokenRecord = db.prepare(`
         SELECT * FROM refresh_tokens 
         WHERE user_id = ? AND token_hash = ? AND revoked_at IS NULL AND expires_at > datetime('now')
-      `).get(decoded.userId, refreshToken) as any;
+      `).get(decoded.userId, refreshHash(refreshToken)) as any;
 
       if (!tokenRecord) {
         sendError(res, 'INVALID_REFRESH_TOKEN', 'Refresh token is invalid or has been revoked', 401);
@@ -265,11 +306,13 @@ export class AuthController {
       db.prepare(`
         INSERT INTO refresh_tokens (token_id, user_id, token_hash, expires_at, created_at)
         VALUES (?, ?, ?, datetime('now', '+7 days'), datetime('now'))
-      `).run(newTokenId, user.user_id, newRefreshToken);
+      `).run(newTokenId, user.user_id, refreshHash(newRefreshToken));
+
+      setSessionCookies(res, newAccessToken, newRefreshToken);
 
       sendSuccess(res, {
         accessToken: newAccessToken,
-        refreshToken: newRefreshToken,
+        ...(config.nodeEnv === 'production' ? {} : { refreshToken: newRefreshToken }),
       });
     } catch (err: any) {
       sendError(res, 'TOKEN_REFRESH_ERROR', 'Failed to refresh authentication token', 401);
@@ -278,17 +321,18 @@ export class AuthController {
 
   static async logout(req: Request, res: Response): Promise<void> {
     try {
-      const { refreshToken } = req.body;
+      const refreshToken = req.body.refreshToken || req.cookies?.iudwas_refresh;
       const db = getDatabase();
 
       if (refreshToken) {
-        db.prepare("UPDATE refresh_tokens SET revoked_at = datetime('now') WHERE token_hash = ?").run(refreshToken);
+        db.prepare("UPDATE refresh_tokens SET revoked_at = datetime('now') WHERE token_hash = ?").run(refreshHash(refreshToken));
       }
 
       if (req.user) {
         recordAuditLog(req.user.userId, 'LOGOUT', 'USER', req.user.userId, req.ip, req.headers['user-agent'] as string);
       }
 
+      clearSessionCookies(res);
       sendSuccess(res, { message: 'Logged out successfully' });
     } catch (err: any) {
       sendError(res, 'LOGOUT_ERROR', err.message, 500);
@@ -524,7 +568,7 @@ export class AuthController {
     // Always respond with an identical shape to prevent user enumeration
     sendSuccess(res, {
       message: 'If an account exists with this email, password reset instructions have been generated.',
-      reset_token: issuedResetToken,
+      ...(config.nodeEnv === 'production' ? {} : { reset_token: issuedResetToken }),
     });
   }
 

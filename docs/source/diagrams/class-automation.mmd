@@ -1,0 +1,68 @@
+classDiagram
+  direction LR
+  class AutomationBot {
+    +String bot_id PK
+    +String bot_name
+    +String bot_type UK
+    +String description
+    +Boolean is_active
+  }
+  class AutomationJob {
+    +String job_id PK
+    +String bot_id FK
+    +String request_id FK
+    +String document_id FK
+    +String status
+    +Integer priority
+    +Integer attempts
+    +String idempotency_key UK
+    +String payload
+  }
+  class BotRun {
+    +String run_id PK
+    +String job_id FK
+    +String execution_status
+    +String logs
+    +DateTime started_at
+    +DateTime completed_at
+  }
+  class Notification {
+    +String notification_id PK
+    +String user_id FK
+    +String title
+    +String message
+    +String type
+    +Boolean is_read
+  }
+  class AuditLog {
+    +String log_id PK
+    +String user_id FK
+    +String action
+    +String resource_type
+    +String resource_id
+    +String ip_address
+    +DateTime created_at
+  }
+  class DocumentCategory {
+    +String category_id PK
+    +String name
+    +String code UK
+    +String description
+  }
+  class Tag {
+    +String tag_id PK
+    +String name UK
+    +String color
+  }
+  class SystemSetting {
+    +String setting_key PK
+    +String value
+    +String description
+  }
+
+  AutomationBot "1" --> "*" AutomationJob : executes
+  AutomationJob "1" --> "*" BotRun : records
+  AutomationJob "1" --> "*" Notification : generates
+  AuditLog "*" --> "0..1" AutomationJob : traces
+  DocumentCategory "1" --> "*" Tag : organises
+  SystemSetting "1" --> "*" AuditLog : governs

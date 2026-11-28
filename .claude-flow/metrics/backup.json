@@ -1,7 +1,26 @@
 {
-  "timestamp": "2026-08-18T08:52:24.028Z",
+  "timestamp": "2026-11-04T02:56:03.381Z",
   "backedUp": true,
-  "path": "/Users/aumpatel/Desktop/cld/.swarm/backups/memory-2026-08-18T08-52-23-985Z.db",
-  "sizeBytes": 483328,
-  "rotatedAway": 0
+  "backups": [
+    {
+      "backedUp": true,
+      "path": "/Users/aumpatel/Desktop/RPA/.swarm/backups/memory-2026-11-04T02-56-03-264Z.db",
+      "sizeBytes": 483328,
+      "rotatedAway": [],
+      "method": "native-online-backup",
+      "dbPath": "/Users/aumpatel/Desktop/RPA/.swarm/memory.db"
+    },
+    {
+      "backedUp": true,
+      "path": "/Users/aumpatel/Desktop/RPA/.swarm/backups/store-agentdb-memory.db-2026-11-04T02-56-03-376Z.db",
+      "sizeBytes": 442368,
+      "rotatedAway": [],
+      "method": "native-online-backup",
+      "dbPath": "/Users/aumpatel/Desktop/RPA/.swarm/agentdb-memory.db"
+    }
+  ],
+  "path": "/Users/aumpatel/Desktop/RPA/.swarm/backups/memory-2026-11-04T02-56-03-264Z.db",
+  "sizeBytes": 925696,
+  "rotatedAway": 0,
+  "method": "native-online-backup"
 }

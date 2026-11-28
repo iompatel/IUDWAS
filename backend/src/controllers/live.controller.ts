@@ -36,8 +36,10 @@ export class LiveEventsController {
       return;
     }
 
-    // EventSource cannot send headers — accept the token from the query string
-    const token = String(req.query.token || '');
+    // Same-origin EventSource sends HttpOnly cookies automatically. Query-token
+    // support remains for non-browser API clients, but browsers never expose the
+    // access token to JavaScript.
+    const token = String(req.cookies?.iudwas_access || req.query.token || '');
     let userId: string;
     try {
       const decoded = verifyAccessToken(token);

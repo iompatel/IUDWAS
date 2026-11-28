@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-08-18T09:41:13.886Z",
+  "timestamp": "2026-11-04T02:34:03.229Z",
   "distillationEnabled": true,
   "patternsConsolidated": 0,
   "memoryCleaned": 0,
@@ -14,5 +14,18 @@
     "cost-tracking"
   ],
   "dryRun": false,
-  "corrupt": false
+  "corrupt": false,
+  "stores": [
+    {
+      "dbPath": "/Users/aumpatel/Desktop/RPA/.swarm/memory.db",
+      "processed": 0,
+      "patterns": 0
+    },
+    {
+      "dbPath": "/Users/aumpatel/Desktop/RPA/.swarm/agentdb-memory.db",
+      "processed": 0,
+      "patterns": 0,
+      "skipped": "no memory_entries"
+    }
+  ]
 }
