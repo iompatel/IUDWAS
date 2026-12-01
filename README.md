@@ -34,6 +34,7 @@
 - [Security](#-security)
 - [Project layout](#-project-layout)
 - [Limitations](#-limitations)
+- [License](#-license)
 
 <div align="center">
   <img src="./assets/divider.svg" alt="" width="100%">
@@ -285,9 +286,15 @@ IUDWAS/
 - **`LEGACY_SYNC` is opt-in and environment-gated.** It ships as an adapter, not a promise — only enable it against a portal you are authorised to drive.
 - **Not a legal certificate authority.** QR verification proves the PDF was issued by this system and unmodified since; it does not replace an official registrar signature.
 
+## 📄 License
+
+MIT — see [LICENSE](./LICENSE), matching the `license` field in `package.json`.
+
+Third-party dependencies keep their own licenses; nothing here relicenses them.
+
 <br>
 
 <div align="center">
   <img src="./assets/divider.svg" alt="" width="100%">
-  <sub>License: MIT, as declared in <code>package.json</code>.</sub>
+  <sub>MIT licensed · see <a href="./LICENSE">LICENSE</a>.</sub>
 </div>
