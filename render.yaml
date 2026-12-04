@@ -5,7 +5,7 @@ services:
     plan: free
     region: oregon
     rootDir: backend
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: (sleep 4 && exec node dist/workers/automationWorker.js) & exec node dist/index.js
     healthCheckPath: /api/v1/system/health
     envVars:
