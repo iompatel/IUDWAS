@@ -26,9 +26,9 @@ services:
       - key: AUTO_APPROVAL_ENABLED
         value: "false"
       - key: CORS_ORIGIN
-        value: https://iudwas-iom-web.onrender.com
+        value: https://iudwas-iom-web-jfx4.onrender.com
       - key: PUBLIC_BASE_URL
-        value: https://iudwas-iom-web.onrender.com
+        value: https://iudwas-iom-web-jfx4.onrender.com
 
   - type: web
     runtime: static
@@ -39,10 +39,10 @@ services:
     routes:
       - type: rewrite
         source: /api/*
-        destination: https://iudwas-iom-api.onrender.com/api/*
+        destination: https://iudwas-iom-api-jfx4.onrender.com/api/*
       - type: rewrite
         source: /uploads/*
-        destination: https://iudwas-iom-api.onrender.com/uploads/*
+        destination: https://iudwas-iom-api-jfx4.onrender.com/uploads/*
       - type: rewrite
         source: /*
         destination: /index.html
