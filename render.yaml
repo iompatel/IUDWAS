@@ -1,0 +1,48 @@
+services:
+  - type: web
+    name: iudwas-iom-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    startCommand: (sleep 4 && exec node dist/workers/automationWorker.js) & exec node dist/index.js
+    healthCheckPath: /api/v1/system/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: DATABASE_PATH
+        value: ./data/iudwas.db
+      - key: UPLOAD_DIR
+        value: ./uploads
+      - key: BACKUP_DIR
+        value: ./backups
+      - key: SEED_DEFAULT_PASSWORD
+        generateValue: true
+      - key: AUTO_APPROVAL_ENABLED
+        value: "false"
+      - key: CORS_ORIGIN
+        value: https://iudwas-iom-web.onrender.com
+      - key: PUBLIC_BASE_URL
+        value: https://iudwas-iom-web.onrender.com
+
+  - type: web
+    runtime: static
+    name: iudwas-iom-web
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://iudwas-iom-api.onrender.com/api/*
+      - type: rewrite
+        source: /uploads/*
+        destination: https://iudwas-iom-api.onrender.com/uploads/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
